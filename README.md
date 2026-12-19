@@ -18,11 +18,10 @@ Una clase en una sola página HTML para entender las series de Fourier sin matem
 | 10 | La receta | Espectro y timbre | Barras que se apagan y suenan |
 | 11 | El detector | Cómo se descubre un ingrediente (verde contra rojo) | Encontrar el único ingrediente |
 | 12 | Desenmascarar una onda | Análisis completo y reconstrucción | Onda misteriosa aleatoria |
-| 13 | Tu onda, tu receta | Fourier funciona con cualquier forma | Dibujar, analizar y escuchar |
+| 13 | Onda libre | Fourier funciona con cualquier forma | Dibujar, analizar y escuchar |
 | 14 | Dibujar con círculos | En 2D: cualquier dibujo es una suma de círculos | Epiciclos sobre tu propio dibujo |
-| 15 | Pon a prueba tu ojo | Leer una receta | Quiz de 5 rondas |
+| 15 | Del espectro a la onda | Leer una receta | Quiz de 5 rondas |
 | 16 | En limpio | Síntesis en 8 ideas + aplicaciones | Revelado progresivo |
 
-Cada capítulo incluye una pregunta “Para la clase”, para discutir en grupo.
 
 Es un único archivo, `index.html`, sin dependencias.

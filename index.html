@@ -31,7 +31,7 @@ canvas{display:block;width:100%}
 @media (max-width:760px){#nav{display:none}}
 
 /* capítulos */
-section.ch{min-height:100vh;padding:72px 6vw 72px;display:grid;grid-template-columns:minmax(260px,360px) 1fr;gap:44px;align-items:center;border-top:1px solid var(--line)}
+section.ch{min-height:100vh;padding:72px 6vw 72px;display:grid;grid-template-columns:minmax(220px,300px) 1fr;gap:44px;align-items:center;border-top:1px solid var(--line)}
 @media (max-width:960px){section.ch{grid-template-columns:1fr;gap:22px;padding:56px 5vw;min-height:auto}}
 .txt .num{font:800 15px/1 Inter,sans-serif;color:var(--accent);letter-spacing:.12em;margin-bottom:10px}
 .txt h2{font-size:clamp(30px,4vw,44px);margin-bottom:18px}
@@ -46,7 +46,8 @@ section.ch{min-height:100vh;padding:72px 6vw 72px;display:grid;grid-template-col
 
 .stage{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;box-shadow:0 1px 0 #fff inset,0 10px 30px -18px rgba(60,40,10,.25);min-width:0}
 .controls{display:flex;flex-wrap:wrap;gap:12px 22px;align-items:center;margin-top:12px}
-.knob{display:flex;align-items:center;gap:10px;font-size:14px;font-weight:600;min-width:270px;flex:1}
+.knob{display:flex;align-items:center;gap:10px;font-size:14px;font-weight:600;flex:1 1 300px;min-width:0;padding-right:10px}
+.knob>span,.knob output{flex-shrink:0}.knob input{min-width:60px}
 .knob>span{min-width:88px}
 .knob input{flex:1;accent-color:var(--ink)}
 .knob output{min-width:54px;text-align:right;font-variant-numeric:tabular-nums;color:var(--muted)}
@@ -133,9 +134,8 @@ footer{padding:30px;text-align:center;color:var(--muted);font-size:13px}
   <div class="hero">
     <h1>Series de Fourier</h1>
     <div class="sub">Ondas, ruedas y recetas</div>
-    <p>En 1807, Joseph Fourier afirmó algo atrevido: <b>cualquier forma que se repite está hecha de ondas simples.</b></p>
-    <p>Hoy vas a comprobarlo con tus propias manos.</p>
-    <p class="hint" style="margin:18px 0">Todo lo que ves aquí se puede tocar, arrastrar o escuchar.</p>
+    <p>Joseph Fourier, 1807: <b>toda onda periódica es una suma de sinusoides.</b></p>
+    <p class="hint" style="margin:18px 0">Arrastrar · dibujar · escuchar.</p>
     <a class="btn solid" href="#c1" style="text-decoration:none;display:inline-block">Empezar ↓</a>
   </div>
 </section>
@@ -145,11 +145,9 @@ footer{padding:30px;text-align:center;color:var(--muted);font-size:13px}
   <div class="txt">
     <div class="num">01</div>
     <h2 class="fade">Lo que se repite</h2>
-    <p class="fade">El latido, las olas, una cuerda que vibra: muchas cosas se repiten.</p>
-    <p class="fade"><b>Dibuja sobre la línea.</b> Lo que trazas en un trozo aparece en todos.</p>
-    <p class="fade key">Una forma que se repite igual, una y otra vez, es una <b>onda periódica</b>.</p>
-    <p class="fade">El trozo que se repite se llama <b>periodo</b>.</p>
-    <p class="ask">¿Cambia algo si dibujas en la tercera copia en vez de la primera?</p>
+    <p class="fade key"><b>Onda periódica</b>: forma que se repite igual, sin fin.</p>
+    <p class="fade"><b>Periodo</b>: el trozo que se repite.</p>
+    <p class="fade hint">Dibujar sobre cualquier copia.</p>
   </div>
   <div class="stage">
     <canvas id="cv1" class="h300 touch"></canvas>
@@ -165,11 +163,8 @@ footer{padding:30px;text-align:center;color:var(--muted);font-size:13px}
   <div class="txt">
     <div class="num">02</div>
     <h2 class="fade">La onda más simple</h2>
-    <p class="fade">Un punto da vueltas en una rueda.</p>
-    <p class="fade">Olvida la rueda. Mira solo la <b>altura</b> del punto.</p>
-    <p class="fade">Si anotamos esa altura a lo largo del tiempo, aparece una <b>sinusoide</b>.</p>
-    <p class="fade key">Es la onda más suave que existe. Será nuestro ladrillo.</p>
-    <p class="ask">¿Dónde está el punto cuando la onda está en su cima? ¿Y cuando cruza el centro?</p>
+    <p class="fade key"><b>Sinusoide</b>: altura de un punto que gira, registrada en el tiempo.</p>
+    <p class="fade hint">Arrastrar el punto rojo.</p>
   </div>
   <div class="stage">
     <canvas id="cv2" class="h300 touch"></canvas>
@@ -185,12 +180,10 @@ footer{padding:30px;text-align:center;color:var(--muted);font-size:13px}
   <div class="txt">
     <div class="num">03</div>
     <h2 class="fade">Tres perillas</h2>
-    <p class="fade">Toda sinusoide se describe con solo tres números.</p>
-    <p class="fade"><b>Amplitud:</b> el tamaño de la rueda. Qué tan alta es la onda.</p>
-    <p class="fade"><b>Frecuencia:</b> qué tan rápido gira. Cuántas vueltas por segundo.</p>
-    <p class="fade"><b>Fase:</b> dónde arranca el punto.</p>
-    <p class="fade key">Reto: copia la onda gris.</p>
-    <p class="ask">¿Alguna perilla cambia la <i>forma</i> de la onda? ¿O solo la estira y la mueve?</p>
+    <p class="fade"><b>Amplitud</b> = radio de la rueda.</p>
+    <p class="fade"><b>Frecuencia</b> = vueltas por segundo.</p>
+    <p class="fade"><b>Fase</b> = posición inicial del punto.</p>
+    <p class="fade hint">Igualar la onda gris.</p>
   </div>
   <div class="stage">
     <canvas id="cv3" class="h300"></canvas>
@@ -200,7 +193,7 @@ footer{padding:30px;text-align:center;color:var(--muted);font-size:13px}
       <label class="knob"><span>Fase</span><input id="k3p" type="range" min="0" max="345" step="15" value="0"><output></output></label>
     </div>
     <div class="controls">
-      <span class="status" id="s3">Reto 1 de 3: iguala la onda gris</span>
+      <span class="status" id="s3">Reto 1 de 3</span>
       <button class="btn solid" id="b3next" style="display:none">Siguiente reto →</button>
     </div>
   </div>
@@ -211,11 +204,9 @@ footer{padding:30px;text-align:center;color:var(--muted);font-size:13px}
   <div class="txt">
     <div class="num">04</div>
     <h2 class="fade">Escuchar una onda</h2>
-    <p class="fade">Si la onda vibra cientos de veces por segundo, ya no se ve… <b>se oye</b>.</p>
-    <p class="fade">Más <b>frecuencia</b>: más agudo.</p>
-    <p class="fade">Más <b>amplitud</b>: más fuerte.</p>
-    <p class="fade key">Una sinusoide sola suena limpia, como un diapasón. Recuerda este sonido.</p>
-    <p class="ask">¿Qué instrumento suena parecido? ¿Cuál suena muy distinto?</p>
+    <p class="fade"><b>Frecuencia</b> → tono. 1 Hz = 1 vibración por segundo.</p>
+    <p class="fade"><b>Amplitud</b> → volumen.</p>
+    <p class="fade small">Oído humano: 20 – 20 000 Hz. La nota La central: 440 Hz.</p>
   </div>
   <div class="stage">
     <canvas id="cv4" class="h220"></canvas>
@@ -224,7 +215,7 @@ footer{padding:30px;text-align:center;color:var(--muted);font-size:13px}
       <label class="knob"><span>Frecuencia</span><input id="k4f" type="range" min="0" max="100" value="33"><output></output></label>
       <label class="knob"><span>Amplitud</span><input id="k4a" type="range" min="0" max="1" step="0.01" value="0.6"><output></output></label>
     </div>
-    <p class="hint">Sube el volumen del dispositivo. El sonido empieza suave.</p>
+    
   </div>
 </section>
 
@@ -233,11 +224,9 @@ footer{padding:30px;text-align:center;color:var(--muted);font-size:13px}
   <div class="txt">
     <div class="num">05</div>
     <h2 class="fade">Sumar ondas</h2>
-    <p class="fade">¿Qué pasa si juntamos dos ondas?</p>
-    <p class="fade key">Sumar ondas es <b>sumar sus alturas</b>, instante a instante.</p>
-    <p class="fade"><b>Arrastra la línea vertical</b> y compruébalo.</p>
-    <p class="fade">Si suben juntas, se <b>refuerzan</b>. Si una sube cuando la otra baja, se <b>anulan</b>.</p>
-    <p class="ask">¿Puede la suma ser más pequeña que cada onda por separado?</p>
+    <p class="fade key"><b>Suma</b> = altura A + altura B, en cada instante.</p>
+    <p class="fade">Misma dirección → se refuerzan.<br>Direcciones opuestas → se anulan.</p>
+    <p class="fade hint">Arrastrar la línea vertical.</p>
   </div>
   <div class="stage">
     <canvas id="cv5" class="h420 touch"></canvas>
@@ -265,11 +254,8 @@ footer{padding:30px;text-align:center;color:var(--muted);font-size:13px}
   <div class="txt">
     <div class="num">06</div>
     <h2 class="fade">Ruedas sobre ruedas</h2>
-    <p class="fade">Ahora, la suma con ruedas.</p>
-    <p class="fade">Pon una rueda pequeña en el borde de una grande.</p>
-    <p class="fade">La punta de la última rueda dibuja la suma.</p>
-    <p class="fade key"><b>Sumar ondas = encadenar ruedas.</b></p>
-    <p class="ask">Si la segunda rueda es muy pequeña, ¿cuánto cambia la onda?</p>
+    <p class="fade key">Sumar ondas = encadenar ruedas.</p>
+    <p class="fade">La punta de la última rueda traza la suma.</p>
   </div>
   <div class="stage">
     <canvas id="cv6" class="h340"></canvas>
@@ -295,12 +281,8 @@ footer{padding:30px;text-align:center;color:var(--muted);font-size:13px}
   <div class="txt">
     <div class="num">07</div>
     <h2 class="fade">Los armónicos</h2>
-    <p class="fade">La onda base marca el ritmo: <b>1 vuelta por periodo</b>.</p>
-    <p class="fade">Cambia cuántas vueltas da la segunda.</p>
-    <p class="fade">Con 2, 3 o 4 vueltas exactas, la suma se repite al mismo ritmo que la base.</p>
-    <p class="fade key">Esas ondas de 2×, 3×, 4×… vueltas se llaman <b>armónicos</b>.</p>
-    <p class="fade">Para fabricar una onda periódica <b>solo hacen falta armónicos</b>.</p>
-    <p class="ask">¿Qué pasa con 1,5 vueltas? ¿Cada cuánto se repite entonces?</p>
+    <p class="fade key"><b>Armónico</b>: onda de 2, 3, 4… vueltas por cada vuelta de la base.</p>
+    <p class="fade">Solo los armónicos conservan el periodo de la base.</p>
   </div>
   <div class="stage">
     <canvas id="cv7" class="h300"></canvas>
@@ -319,10 +301,8 @@ footer{padding:30px;text-align:center;color:var(--muted);font-size:13px}
   <div class="txt">
     <div class="num">08</div>
     <h2 class="fade">El reto: hacer esquinas</h2>
-    <p class="fade">Esta es una <b>onda cuadrada</b>: saltos bruscos, esquinas, tramos planos.</p>
-    <p class="fade">Las sinusoides son suaves. ¿Se pueden hacer esquinas con ellas?</p>
-    <p class="fade key"><b>Sube y baja las barras</b> (una por armónico) hasta llegar a la meta.</p>
-    <p class="ask">En la receta final, ¿para qué sirven los armónicos pares?</p>
+    <p class="fade"><b>Onda cuadrada</b>: saltos bruscos y tramos planos.</p>
+    <p class="fade hint">Arrastrar las barras (una por armónico). Meta: 92 % de parecido.</p>
   </div>
   <div class="stage">
     <canvas id="cv8" class="h260"></canvas>
@@ -338,7 +318,7 @@ footer{padding:30px;text-align:center;color:var(--muted);font-size:13px}
       <label class="hint"><input type="checkbox" id="k8each" checked> Ver cada armónico</label>
     </div>
     <div class="hint" id="h8"></div>
-    <div class="reveal" id="r8">¡Lo lograste! La receta de la onda cuadrada: <b>solo armónicos impares</b>, cada vez más pequeños: <b>1, 1/3, 1/5, 1/7…</b></div>
+    <div class="reveal" id="r8">Receta de la onda cuadrada: <b>solo impares</b> · 1, 1/3, 1/5, 1/7…</div>
   </div>
 </section>
 
@@ -347,11 +327,9 @@ footer{padding:30px;text-align:center;color:var(--muted);font-size:13px}
   <div class="txt">
     <div class="num">09</div>
     <h2 class="fade">Más ingredientes</h2>
-    <p class="fade">Con más armónicos, la copia mejora.</p>
-    <p class="fade">Una esquina perfecta necesitaría <b>infinitos</b>.</p>
-    <p class="fade key">Esa suma sin fin de armónicos es una <b>serie de Fourier</b>.</p>
-    <p class="fade">Mira junto a los saltos: siempre queda un pequeño pico. (Se llama <i>fenómeno de Gibbs</i>).</p>
-    <p class="ask">¿Qué forma necesita menos armónicos para verse bien? ¿Por qué crees que pasa?</p>
+    <p class="fade key"><b>Serie de Fourier</b>: suma de armónicos, sin fin.</p>
+    <p class="fade">Esquina perfecta = infinitos armónicos.</p>
+    <p class="fade small"><b>Fenómeno de Gibbs</b>: pico de ≈ 9 % del salto, junto a cada salto, con cualquier número de armónicos.</p>
   </div>
   <div class="stage">
     <canvas id="cv9" class="h340"></canvas>
@@ -369,11 +347,9 @@ footer{padding:30px;text-align:center;color:var(--muted);font-size:13px}
   <div class="txt">
     <div class="num">10</div>
     <h2 class="fade">La receta</h2>
-    <p class="fade">Cada forma tiene su <b>receta</b>: cuánto lleva de cada armónico.</p>
-    <p class="fade key">Esa lista de barras se llama <b>espectro</b>.</p>
-    <p class="fade">Escucha: es la misma nota con distinta receta. A esa diferencia la llamamos <b>timbre</b>.</p>
-    <p class="fade"><b>Toca una barra</b> para quitar ese ingrediente.</p>
-    <p class="ask">Si a la cuadrada le quitas todo menos el 1, ¿a qué suena?</p>
+    <p class="fade key"><b>Espectro</b>: cantidad de cada armónico.</p>
+    <p class="fade"><b>Timbre</b>: misma nota, distinto espectro.</p>
+    <p class="fade hint">Tocar una barra la quita o la devuelve.</p>
   </div>
   <div class="stage">
     <canvas id="cv10" class="h200"></canvas>
@@ -392,12 +368,9 @@ footer{padding:30px;text-align:center;color:var(--muted);font-size:13px}
   <div class="txt">
     <div class="num">11</div>
     <h2 class="fade">El detector</h2>
-    <p class="fade">Al revés: si tengo la onda, ¿cómo encuentro su receta?</p>
-    <p class="fade">Se compara con una <b>onda de prueba</b>, instante a instante:</p>
-    <p class="fade">misma dirección → <b style="color:#2f9e44">verde</b>. Direcciones opuestas → <b style="color:#d6336c">rojo</b>.</p>
-    <p class="fade key">Si gana el verde, el ingrediente <b>está</b>. Si empatan, <b>no está</b>.</p>
-    <p class="fade">Esta onda tiene un solo ingrediente. ¿Cuál?</p>
-    <p class="ask">¿Por qué las pruebas equivocadas siempre terminan en empate?</p>
+    <p class="fade">Onda frente a prueba, instante a instante:<br>misma dirección → <b style="color:#2f9e44">verde</b> · opuestas → <b style="color:#d6336c">rojo</b>.</p>
+    <p class="fade key">Verde &gt; rojo → el armónico está.<br>Empate → no está.</p>
+    <p class="fade hint">Onda con un único armónico.</p>
   </div>
   <div class="stage">
     <canvas id="cv11" class="h380"></canvas>
@@ -417,12 +390,9 @@ footer{padding:30px;text-align:center;color:var(--muted);font-size:13px}
   <div class="txt">
     <div class="num">12</div>
     <h2 class="fade">Desenmascarar una onda</h2>
-    <p class="fade">Esta onda misteriosa tiene varios ingredientes.</p>
-    <p class="fade"><b>Prueba cada armónico.</b> Lo que gana el verde dice cuánto hay de él.</p>
-    <p class="fade">Con la receta completa, reconstrúyela.</p>
-    <p class="fade key">Así funciona el análisis de Fourier: <b>un detector por cada armónico</b>.</p>
-    <p class="fade small">Detalle: si un ingrediente arranca desplazado (otra fase), se usan dos pruebas por armónico. La idea es la misma.</p>
-    <p class="ask">¿Hace falta probar el armónico 100? ¿Cómo lo sabrías?</p>
+    <p class="fade key">Cantidad de cada armónico = verde − rojo.</p>
+    <p class="fade">Un detector por armónico = análisis de Fourier.</p>
+    <p class="fade small">Con fase desplazada se usan dos pruebas por armónico (seno y coseno).</p>
   </div>
   <div class="stage">
     <canvas id="cv12" class="h380"></canvas>
@@ -441,15 +411,13 @@ footer{padding:30px;text-align:center;color:var(--muted);font-size:13px}
 </section>
 
 <!-- 13 TU ONDA -->
-<section class="ch" id="c13" data-title="Tu onda, tu receta">
+<section class="ch" id="c13" data-title="Onda libre">
   <div class="txt">
     <div class="num">13</div>
-    <h2 class="fade">Tu onda, tu receta</h2>
-    <p class="fade">Ahora tú. <b>Dibuja cualquier forma</b>: será un periodo.</p>
-    <p class="fade">Los detectores encuentran su receta al instante.</p>
-    <p class="fade">Elige cuántos armónicos usar y compara.</p>
-    <p class="fade key">Escúchala: tu dibujo tiene sonido.</p>
-    <p class="ask">¿Qué dibujos necesitan muchos armónicos? ¿Cuáles pocos?</p>
+    <h2 class="fade">Onda libre</h2>
+    <p class="fade">Dibujo = un periodo.</p>
+    <p class="fade">Espectro calculado al instante.</p>
+    <p class="fade hint">Dibujar sobre el recuadro.</p>
   </div>
   <div class="stage">
     <canvas id="cv13" class="h260 touch"></canvas>
@@ -469,11 +437,9 @@ footer{padding:30px;text-align:center;color:var(--muted);font-size:13px}
   <div class="txt">
     <div class="num">14</div>
     <h2 class="fade">Dibujar con círculos</h2>
-    <p class="fade">Hasta ahora, la punta solo subía y bajaba.</p>
-    <p class="fade">Si la dejamos moverse <b>en todas direcciones</b>, puede dibujar cualquier figura.</p>
-    <p class="fade"><b>Dibuja una figura cerrada.</b> Las ruedas la volverán a trazar.</p>
-    <p class="fade key"><b>Cualquier dibujo es una suma de círculos.</b></p>
-    <p class="ask">¿Qué ruedas hacen el trabajo grueso? ¿Y para qué sirven las diminutas?</p>
+    <p class="fade key">En el plano: toda figura cerrada = suma de círculos.</p>
+    <p class="fade">Ruedas ordenadas de mayor a menor.</p>
+    <p class="fade hint">Dibujar una figura cerrada.</p>
   </div>
   <div class="stage">
     <canvas id="cv14" class="h460 touch"></canvas>
@@ -482,19 +448,17 @@ footer{padding:30px;text-align:center;color:var(--muted);font-size:13px}
     </div>
     <div class="controls chips" id="ch14">
       <button class="chip" data-s="heart">Corazón</button><button class="chip" data-s="star">Estrella</button><button class="chip" data-s="note">Nota musical</button>
-      <span class="hint">…o dibuja la tuya directamente en el recuadro.</span>
+      <span class="hint">o dibujar en el recuadro</span>
     </div>
   </div>
 </section>
 
 <!-- 15 QUIZ -->
-<section class="ch" id="c15" data-title="Pon a prueba tu ojo">
+<section class="ch" id="c15" data-title="Del espectro a la onda">
   <div class="txt">
     <div class="num">15</div>
-    <h2 class="fade">Pon a prueba tu ojo</h2>
-    <p class="fade">Arriba hay una receta.</p>
-    <p class="fade key">¿Qué onda se cocina con ella?</p>
-    <p class="fade">Pista: los armónicos grandes y rápidos traen detalles y esquinas.</p>
+    <h2 class="fade">Del espectro a la onda</h2>
+    <p class="fade hint">Espectro arriba → elegir su onda.</p>
   </div>
   <div class="stage">
     <canvas id="bars15" class="h180"></canvas>
@@ -521,19 +485,19 @@ footer{padding:30px;text-align:center;color:var(--muted);font-size:13px}
       <li>Cuánto lleva de cada armónico es su receta: el espectro. <a href="#c10">cap. 10</a></li>
       <li>La receta se descubre comparando la onda con cada armónico. <a href="#c11">cap. 11–12</a></li>
     </ol>
-    <div style="margin-top:20px;display:flex;gap:10px"><button class="btn solid" id="b16next">Siguiente idea</button><button class="btn" id="b16all">Ver todas</button></div>
+    <div style="margin-top:20px;display:flex;gap:10px"><button class="btn solid" id="b16next">Siguiente</button><button class="btn" id="b16all">Ver todas</button></div>
     <div class="final" id="final">
       <p class="quote">Toda forma que se repite<br>es una suma de giros.</p>
-      <h3 style="margin-bottom:12px">¿Dónde vive Fourier hoy?</h3>
+      <h3 style="margin-bottom:12px">Aplicaciones</h3>
       <div class="apps">
         <div><b>🎚️ Música</b>Ecualizadores y sintetizadores ajustan la receta del sonido.</div>
         <div><b>🎧 MP3</b>Guarda solo los ingredientes que el oído alcanza a percibir.</div>
         <div><b>🖼️ JPEG</b>La misma idea, pero con imágenes: descarta los detalles invisibles.</div>
         <div><b>🩻 Medicina</b>La resonancia magnética reconstruye imágenes con Fourier.</div>
-        <div><b>📱 Teléfonos</b>Tu voz viaja separada en frecuencias, como una receta.</div>
+        <div><b>📱 Telefonía</b>La voz se transmite descompuesta en bandas de frecuencia.</div>
         <div><b>🌍 Terremotos</b>Los sismólogos leen el espectro de cada temblor.</div>
       </div>
-      <p class="hist">Fourier llegó a esta idea en 1807, estudiando cómo viaja el calor. Los grandes matemáticos de su época dudaron: ¿esquinas hechas con curvas suaves? <b>Tenía razón.</b></p>
+      <p class="hist">1807 · Joseph Fourier, <i>Mémoire sur la propagation de la chaleur</i>. Origen: el estudio de cómo se propaga el calor.</p>
     </div>
   </div>
 </section>
@@ -733,8 +697,8 @@ scene('c3',{
     [this.A,this.F,this.P].forEach(k=>k.on(()=>this.check()));
     $('#b3next').onclick=()=>{this.i++;this.done=false;$('#b3next').style.display='none';this.status()};
     this.status()},
-  status(){const s=$('#s3');if(this.i>=3){s.textContent='¡Dominas las tres perillas! ✓';s.className='status ok';return}
-    s.textContent=this.done?`¡Exacto! Reto ${this.i+1} superado ✓`:`Reto ${this.i+1} de 3: iguala la onda gris`;s.className='status'+(this.done?' ok':'')},
+  status(){const s=$('#s3');if(this.i>=3){s.textContent='✓ 3 de 3';s.className='status ok';return}
+    s.textContent=this.done?`✓ Reto ${this.i+1} de 3`:`Reto ${this.i+1} de 3`;s.className='status'+(this.done?' ok':'')},
   check(){if(this.i>=3||this.done)return;const T=this.targets[this.i];
     if(Math.abs(this.A.v-T.A)<0.03&&this.F.v===T.f&&((this.P.v-T.p)%360+360)%360===0){this.done=true;this.status();if(this.i<2)$('#b3next').style.display='inline-block';else{this.i=3;this.status()}}},
   frame(dt){const {ctx,w,h}=this.s;ctx.clearRect(0,0,w,h);TIME;
@@ -810,7 +774,7 @@ scene('c5',{
     ctx.font='700 13px Inter,sans-serif';const tw=ctx.measureText(lbl).width;
     const lx=clamp(xc-tw/2,x0,x1-tw);ctx.fillStyle='rgba(255,253,248,.9)';ctx.fillRect(lx-6,rh*2+4,tw+12,20);
     text(ctx,lbl,lx,rh*2+19,INK,'left',13,700);
-    if(this.auto)text(ctx,'↔ arrastra',xc+8,16,MUTED,'left',11,600)}
+    if(this.auto)text(ctx,'↔',xc+8,16,MUTED,'left',12,600)}
 });
 
 /* ================= 06 RUEDAS SOBRE RUEDAS ================= */
@@ -858,7 +822,7 @@ scene('c8',{
     this.bars.vals[0]=0.5;this.bars.draw();
     $('#b8reset').onclick=()=>{this.bars.vals.fill(0);this.bars.vals[0]=0.5;this.bars.draw();this.won=false;$('#r8').classList.remove('show');this.hint=0;$('#h8').textContent='';this.score()};
     $('#b8sol').onclick=()=>{const tgt=[1,0,1/3,0,1/5,0,1/7];const st=[...this.bars.vals];let k=0;const step=()=>{k+=0.06;const e=Math.min(1,k);this.bars.vals=st.map((v,i)=>Math.round((v+(tgt[i]-v)*e)*100)/100);this.bars.draw();this.score();if(e<1)requestAnimationFrame(step)};step()};
-    const hints=['Pista 1: empieza con el armónico 1 cerca de 1.','Pista 2: los armónicos pares (2, 4, 6) no ayudan. Déjalos en cero.','Pista 3: cada impar es más pequeño que el anterior. Prueba el 3 cerca de 0,33.','Pista 4: el patrón es 1, 1/3, 1/5, 1/7…'];
+    const hints=['Armónico 1 ≈ 1','Armónicos pares = 0','Armónico 3 ≈ 0,33','1 · 1/3 · 1/5 · 1/7'];
     $('#b8hint').onclick=()=>{$('#h8').textContent=hints[Math.min(this.hint,3)];this.hint++};
     this.score()},
   comps(){return this.bars.vals.map((a,i)=>({k:i+1,a,p:0}))},
@@ -872,7 +836,7 @@ scene('c8',{
     curve(ctx,x0,x1,x=>cy-sc*shapeExact('square',T(x)),'rgba(29,27,22,0.18)',9);
     if($('#k8each').checked)c.forEach(q=>{if(q.a>0.004)curve(ctx,x0,x1,x=>cy-sc*q.a*Math.sin(TAU*q.k*T(x)),rgba(hc(q.k),.45),1.3)});
     curve(ctx,x0,x1,x=>cy-sc*evalR(c,T(x)),INK,2.8);
-    text(ctx,'gris: la meta · negro: tu suma',x0,h-8,MUTED,'left',11,600)}
+    text(ctx,'gris: meta · negro: suma',x0,h-8,MUTED,'left',11,600)}
 });
 
 /* ================= 09 MÁS INGREDIENTES ================= */
@@ -919,7 +883,7 @@ function drawDetector(ctx,w,h,wave,peak,k,p,overlay){
   text(ctx,'la onda',x0,14,INK,'left',12,700);
   curve(ctx,x0,x1,x=>ys[0]-s1*wave(T(x)),INK,2.5);
   if(overlay)curve(ctx,x0,x1,x=>ys[0]-s1*overlay(T(x)),'#e4572e',2.5,[7,5]);
-  if(!k){text(ctx,'↓ elige un armónico de prueba',w/2,rh*1.9,MUTED,'center',14,600);return}
+  if(!k){text(ctx,'↓ armónico de prueba',w/2,rh*1.9,MUTED,'center',14,600);return}
   text(ctx,`prueba: armónico ${k}`,x0,rh+12,hc(k),'left',12,700);
   curve(ctx,x0,x1,x=>ys[1]-s2*Math.sin(TAU*k*T(x)),hc(k),2.2);
   text(ctx,'coincidencia',x0,rh*2+10,INK,'left',12,700);
@@ -939,7 +903,7 @@ scene('c11',{
     drawDetector(ctx,w,h,this.wave,1,this.k,this.p);
     if(this.k)setTug($('#g11'),$('#r11'),areas(this.wave,this.k,this.p))},
   verdict(){const a=areas(this.wave,this.k,1),d=a.g-a.r;const v=$('#v11');
-    v.innerHTML=Math.abs(d)<0.01?`<span style="color:#7d7667">Empate. El armónico ${this.k} no está.</span>`:`<span style="color:#2f9e44">¡Gana el verde! El ingrediente es el armónico ${this.k}.</span>`}
+    v.innerHTML=Math.abs(d)<0.01?`<span style="color:#7d7667">Empate → armónico ${this.k}: ausente</span>`:`<span style="color:#2f9e44">Verde &gt; rojo → armónico ${this.k}: presente</span>`}
 });
 
 scene('c12',{
@@ -950,7 +914,7 @@ scene('c12',{
     $('#b12rec').onclick=()=>{const c=this.bars.vals.map((a,i)=>({k:i+1,a:this.bars.unknown[i]?0:a,p:0}));this.overlay=t=>evalR(c,t);
       const known=this.bars.unknown.filter(u=>!u).length;const s=$('#s12');
       let err=0;for(let i=0;i<200;i++){const t=i/200;err=Math.max(err,Math.abs(this.overlay(t)-this.wave(t)))}
-      if(err<0.03){s.textContent='✓ ¡Reconstrucción perfecta! Receta descubierta';s.className='status ok'}else{s.textContent=`Aún no coincide: probaste ${known} de 6`;s.className='status bad'}};
+      if(err<0.03){s.textContent='✓ Reconstrucción = onda original';s.className='status ok'}else{s.textContent=`✗ No coincide · ${known} de 6 probados`;s.className='status bad'}};
     this.newWave()},
   newWave(){const ks=[1,2,3,4,5,6].sort(()=>Math.random()-0.5).slice(0,2+Math.floor(Math.random()*2));const amps=[0.4,0.6,0.8,1];
     this.recipe=ks.map(k=>({k,a:amps[Math.floor(Math.random()*4)],p:0}));this.wave=t=>evalR(this.recipe,t);
@@ -995,7 +959,7 @@ scene('c13',{
     curve(ctx,x0,x1,x=>cy-sc*val(x),'rgba(29,27,22,0.2)',7);
     const N=this.N.v,c=this.comps.slice(0,N);
     curve(ctx,x0,x1,x=>cy-sc*evalR(c,(x-x0)/(x1-x0),this.dc),'#e4572e',2.6);
-    text(ctx,'gris: tu dibujo · rojo: suma de '+N+' armónico'+(N>1?'s':''),x0,16,MUTED,'left',12,600);
+    text(ctx,'gris: dibujo · rojo: suma de '+N+' armónico'+(N>1?'s':''),x0,16,MUTED,'left',12,600);
   }
 });
 
@@ -1025,7 +989,7 @@ scene('c14',{
   posAt(t,n){let x=this.center.re,y=this.center.im;for(let i=0;i<n;i++){const q=this.X[i],a=TAU*q.k*t+q.ph;x+=q.amp*Math.cos(a);y+=q.amp*Math.sin(a)}return {x,y}},
   build(){if(!this.X)return;const n=this.N.v;this.path=[];for(let i=0;i<=400;i++)this.path.push(this.posAt(i/400,n))},
   frame(dt){const {ctx,w,h}=this.s;ctx.clearRect(0,0,w,h);const S=this.S(),cx=w/2,cy=h/2,M=p=>[cx+p.x*S,cy+p.y*S];
-    if(this.drawing){ctx.beginPath();this.drawing.forEach((p,i)=>{const [x,y]=M(p);i?ctx.lineTo(x,y):ctx.moveTo(x,y)});ctx.strokeStyle=INK;ctx.lineWidth=2.5;ctx.stroke();text(ctx,'suelta para que las ruedas lo dibujen',14,20,MUTED,'left',12,600);return}
+    if(this.drawing){ctx.beginPath();this.drawing.forEach((p,i)=>{const [x,y]=M(p);i?ctx.lineTo(x,y):ctx.moveTo(x,y)});ctx.strokeStyle=INK;ctx.lineWidth=2.5;ctx.stroke();text(ctx,'soltar para trazar',14,20,MUTED,'left',12,600);return}
     if(!this.path)return;this.t=(this.t+dt/14)%1;
     ctx.beginPath();this.orig.forEach((p,i)=>{const [x,y]=M(p);i?ctx.lineTo(x,y):ctx.moveTo(x,y)});ctx.closePath();ctx.strokeStyle='rgba(29,27,22,0.12)';ctx.lineWidth=7;ctx.stroke();
     ctx.beginPath();this.path.forEach((p,i)=>{const [x,y]=M(p);i?ctx.lineTo(x,y):ctx.moveTo(x,y)});ctx.strokeStyle='rgba(29,27,22,0.3)';ctx.lineWidth=1.2;ctx.stroke();
@@ -1050,7 +1014,7 @@ scene('c15',{
     this.btns.forEach((b,i)=>b.onclick=()=>this.pick(i));
     $('#b15next').onclick=()=>{this.round++;this.setup()};this.setup()},
   setup(){const s=$('#s15');$('#b15next').style.display='none';
-    if(this.round>=5){s.textContent=`Resultado: ${this.score} de 5 ${this.score>=4?'· ¡Ojo de Fourier! 👁️':''}`;s.className='status ok';$('#b15next').style.display='inline-block';$('#b15next').textContent='Jugar otra vez';
+    if(this.round>=5){s.textContent=`Resultado: ${this.score} de 5 `;s.className='status ok';$('#b15next').style.display='inline-block';$('#b15next').textContent='Reiniciar';
       $('#b15next').onclick=()=>{this.round=0;this.score=0;this.order=this.cands.map((_,i)=>i).sort(()=>Math.random()-0.5).slice(0,5);$('#b15next').textContent='Siguiente →';$('#b15next').onclick=()=>{this.round++;this.setup()};this.setup()};return}
     s.textContent=`Ronda ${this.round+1} de 5`;s.className='status';this.answered=false;
     const ci=this.order[this.round];const others=this.cands.map((_,i)=>i).filter(i=>i!==ci).sort(()=>Math.random()-0.5).slice(0,2);
@@ -1061,7 +1025,7 @@ scene('c15',{
     seg(ctx,4,h/2,w-4,h/2,GRID,1);curve(ctx,4,w-4,x=>h/2-(h/2-8)/pk*evalR(c,2*(x-4)/(w-8)),INK,2)})},
   pick(i){if(this.answered)return;this.answered=true;const ok=i===this.correct;if(ok)this.score++;
     this.btns[this.correct].className='right';if(!ok)this.btns[i].className='wrong';
-    const s=$('#s15');s.textContent=ok?'¡Correcto!':'Casi: la correcta está en verde';s.className='status '+(ok?'ok':'bad');$('#b15next').style.display='inline-block'}
+    const s=$('#s15');s.textContent=ok?'✓':'✗ · correcta en verde';s.className='status '+(ok?'ok':'bad');$('#b15next').style.display='inline-block'}
 });
 
 /* ================= 16 SÍNTESIS ================= */
