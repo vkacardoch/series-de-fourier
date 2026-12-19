@@ -1,0 +1,1090 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Series de Fourier — una clase interactiva</title>
+<meta name="description" content="Una clase interactiva sobre las series de Fourier, sin matemáticas avanzadas: ondas, ruedas y recetas.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#f6f2e9; --card:#fffdf8; --ink:#1d1b16; --muted:#7d7667; --line:#e4ddcd;
+  --accent:#e4572e; --ok:#2f9e44; --bad:#d6336c; --blue:#2e86ab;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.55 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:Fraunces,Georgia,serif;letter-spacing:-.015em;line-height:1.08;margin:0}
+b{font-weight:700}
+button{font:inherit}
+canvas{display:block;width:100%}
+
+/* progreso + navegación */
+#progress{position:fixed;top:0;left:0;height:4px;background:var(--accent);width:0;z-index:50;transition:width .1s}
+#nav{position:fixed;right:14px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:7px;z-index:40}
+#nav a{width:10px;height:10px;border-radius:50%;background:#d6cfbf;display:block;position:relative;transition:.2s}
+#nav a.on{background:var(--ink);transform:scale(1.35)}
+#nav a span{position:absolute;right:18px;top:50%;transform:translateY(-50%);white-space:nowrap;background:var(--ink);color:#fff;font-size:12px;padding:3px 8px;border-radius:6px;opacity:0;pointer-events:none;transition:.15s}
+#nav a:hover span{opacity:1}
+@media (max-width:760px){#nav{display:none}}
+
+/* capítulos */
+section.ch{min-height:100vh;padding:72px 6vw 72px;display:grid;grid-template-columns:minmax(260px,360px) 1fr;gap:44px;align-items:center;border-top:1px solid var(--line)}
+@media (max-width:960px){section.ch{grid-template-columns:1fr;gap:22px;padding:56px 5vw;min-height:auto}}
+.txt .num{font:800 15px/1 Inter,sans-serif;color:var(--accent);letter-spacing:.12em;margin-bottom:10px}
+.txt h2{font-size:clamp(30px,4vw,44px);margin-bottom:18px}
+.txt p{margin:0 0 12px;max-width:36ch}
+.txt p.key{font-size:19px;padding:10px 14px;background:var(--card);border-left:4px solid var(--accent);border-radius:0 10px 10px 0}
+.txt p.ask{margin-top:22px;font-size:15px;color:var(--muted);border-top:1px dashed var(--line);padding-top:12px}
+.txt p.ask::before{content:"Para la clase · ";font-weight:700;color:var(--ink)}
+.txt p.small{font-size:14px;color:var(--muted)}
+.fade{opacity:0;transform:translateY(14px);transition:opacity .6s, transform .6s}
+.in .fade{opacity:1;transform:none}
+.in .fade:nth-child(3){transition-delay:.08s}.in .fade:nth-child(4){transition-delay:.16s}.in .fade:nth-child(5){transition-delay:.24s}.in .fade:nth-child(6){transition-delay:.32s}.in .fade:nth-child(7){transition-delay:.4s}
+
+.stage{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;box-shadow:0 1px 0 #fff inset,0 10px 30px -18px rgba(60,40,10,.25);min-width:0}
+.controls{display:flex;flex-wrap:wrap;gap:12px 22px;align-items:center;margin-top:12px}
+.knob{display:flex;align-items:center;gap:10px;font-size:14px;font-weight:600;min-width:270px;flex:1}
+.knob>span{min-width:88px}
+.knob input{flex:1;accent-color:var(--ink)}
+.knob output{min-width:54px;text-align:right;font-variant-numeric:tabular-nums;color:var(--muted)}
+.knob.a input{accent-color:#e4572e}.knob.b input{accent-color:#2e86ab}.knob.c input{accent-color:#e09f00}
+.group{border:1px solid var(--line);border-radius:12px;padding:10px 12px;flex:1;min-width:260px}
+.group h4{margin:0 0 6px;font-size:13px;text-transform:uppercase;letter-spacing:.08em}
+.btn{border:1.5px solid var(--ink);background:transparent;color:var(--ink);border-radius:999px;padding:7px 16px;font-size:14px;font-weight:600;cursor:pointer;transition:.15s}
+.btn:hover{background:var(--ink);color:#fff}
+.btn.solid{background:var(--ink);color:#fff}
+.btn.solid:hover{background:var(--accent);border-color:var(--accent)}
+.btn.on{background:var(--ink);color:#fff}
+.btn:disabled{opacity:.35;cursor:default}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1.5px solid var(--line);background:#fff;border-radius:10px;padding:6px 12px;font-weight:700;cursor:pointer;font-size:14px;transition:.15s}
+.chip:hover{border-color:var(--ink)}
+.chip.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.status{font-weight:700;font-size:15px;padding:8px 14px;border-radius:10px;background:#f1ece0;display:inline-block}
+.status.ok{background:#e3f4e6;color:var(--ok)}
+.status.bad{background:#fbe5ec;color:var(--bad)}
+.hint{font-size:13px;color:var(--muted)}
+.touch{touch-action:none;cursor:crosshair}
+.h180{height:180px}.h200{height:200px}.h220{height:220px}.h260{height:260px}.h300{height:300px}.h340{height:340px}.h380{height:380px}.h420{height:420px}.h460{height:460px}
+@media (max-width:600px){.h420{height:380px}.h460{height:400px}}
+
+/* portada */
+#c0{min-height:100vh;display:flex;flex-direction:column;justify-content:center;padding:60px 6vw;position:relative;border-top:0}
+#c0 canvas{position:absolute;inset:0;height:100%;opacity:.9}
+#c0 .hero{position:relative;max-width:620px;background:rgba(246,242,233,.82);backdrop-filter:blur(3px);padding:28px 30px;border-radius:20px}
+#c0 h1{font-size:clamp(46px,8vw,92px);font-weight:800}
+#c0 .sub{font:600 clamp(20px,2.6vw,28px)/1.2 Fraunces,Georgia,serif;color:var(--accent);margin:8px 0 22px}
+#c0 p{font-size:19px;margin:0 0 12px}
+
+/* reto */
+.meter{height:16px;background:#efe9dc;border-radius:99px;position:relative;overflow:visible;flex:1;min-width:200px}
+.meter i{position:absolute;left:0;top:0;bottom:0;border-radius:99px;background:var(--accent);transition:width .15s}
+.meter b{position:absolute;top:-5px;bottom:-5px;width:2px;background:var(--ink)}
+.meter b::after{content:"meta";position:absolute;top:-17px;left:-12px;font-size:11px}
+.reveal{display:none;margin-top:12px;padding:12px 14px;border-radius:12px;background:#e3f4e6;font-weight:600}
+.reveal.show{display:block;animation:pop .4s}
+@keyframes pop{from{transform:scale(.96);opacity:0}to{transform:none;opacity:1}}
+
+/* tira y afloja */
+.tug{position:relative;height:22px;border-radius:99px;overflow:hidden;display:flex;flex:1;min-width:220px;background:#efe9dc}
+.tug .g{background:#2f9e44;transition:width .1s}
+.tug .r{background:#d6336c;transition:width .1s}
+.tug .mid{position:absolute;left:50%;top:-2px;bottom:-2px;width:3px;background:var(--ink);transform:translateX(-50%)}
+.verdict{font-weight:700;min-height:1.5em}
+
+/* quiz */
+.quiz{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:12px}
+.quiz button{background:#fff;border:2px solid var(--line);border-radius:14px;padding:6px;cursor:pointer;transition:.15s}
+.quiz button:hover{border-color:var(--ink)}
+.quiz button.right{border-color:var(--ok);background:#e3f4e6}
+.quiz button.wrong{border-color:var(--bad);background:#fbe5ec}
+.quiz canvas{height:90px}
+
+/* síntesis */
+#c16{display:block}
+#c16 .wrap{max-width:860px;margin:0 auto}
+#c16 h2{font-size:clamp(34px,5vw,56px);margin:8px 0 26px}
+.ideas{list-style:none;padding:0;margin:0;counter-reset:i}
+.ideas li{counter-increment:i;display:none;gap:16px;align-items:baseline;padding:14px 0;border-bottom:1px solid var(--line);font-size:clamp(18px,2.2vw,23px);font-family:Fraunces,Georgia,serif;font-weight:600}
+.ideas li.show{display:flex;animation:pop .45s}
+.ideas li::before{content:counter(i);font:800 14px Inter,sans-serif;color:#fff;background:var(--accent);border-radius:50%;min-width:28px;height:28px;display:grid;place-items:center;transform:translateY(-3px)}
+.ideas li a{margin-left:auto;font:600 13px Inter,sans-serif;color:var(--muted);white-space:nowrap;text-decoration:none}
+.ideas li a:hover{color:var(--ink)}
+.final{display:none;margin-top:34px}
+.final.show{display:block;animation:pop .5s}
+.quote{font:800 clamp(24px,3.4vw,38px)/1.15 Fraunces,Georgia,serif;text-align:center;margin:20px 0 34px}
+.apps{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.apps div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;font-size:15px}
+.apps div b{display:block;font-size:16px;margin-bottom:2px}
+.hist{margin-top:26px;color:var(--muted);font-size:15px;text-align:center}
+footer{padding:30px;text-align:center;color:var(--muted);font-size:13px}
+</style>
+</head>
+<body>
+<div id="progress"></div>
+<nav id="nav"></nav>
+
+<!-- 00 PORTADA -->
+<section id="c0" data-title="Inicio">
+  <canvas id="cv0"></canvas>
+  <div class="hero">
+    <h1>Series de Fourier</h1>
+    <div class="sub">Ondas, ruedas y recetas</div>
+    <p>En 1807, Joseph Fourier afirmó algo atrevido: <b>cualquier forma que se repite está hecha de ondas simples.</b></p>
+    <p>Hoy vas a comprobarlo con tus propias manos.</p>
+    <p class="hint" style="margin:18px 0">Todo lo que ves aquí se puede tocar, arrastrar o escuchar.</p>
+    <a class="btn solid" href="#c1" style="text-decoration:none;display:inline-block">Empezar ↓</a>
+  </div>
+</section>
+
+<!-- 01 PERIODICIDAD -->
+<section class="ch" id="c1" data-title="Lo que se repite">
+  <div class="txt">
+    <div class="num">01</div>
+    <h2 class="fade">Lo que se repite</h2>
+    <p class="fade">El latido, las olas, una cuerda que vibra: muchas cosas se repiten.</p>
+    <p class="fade"><b>Dibuja sobre la línea.</b> Lo que trazas en un trozo aparece en todos.</p>
+    <p class="fade key">Una forma que se repite igual, una y otra vez, es una <b>onda periódica</b>.</p>
+    <p class="fade">El trozo que se repite se llama <b>periodo</b>.</p>
+    <p class="ask">¿Cambia algo si dibujas en la tercera copia en vez de la primera?</p>
+  </div>
+  <div class="stage">
+    <canvas id="cv1" class="h300 touch"></canvas>
+    <div class="controls">
+      <label class="knob"><span>Periodo</span><input id="k1p" type="range" min="70" max="300" value="160"><output></output></label>
+      <button class="btn" id="b1clear">Borrar</button>
+    </div>
+  </div>
+</section>
+
+<!-- 02 SINUSOIDE -->
+<section class="ch" id="c2" data-title="La onda más simple">
+  <div class="txt">
+    <div class="num">02</div>
+    <h2 class="fade">La onda más simple</h2>
+    <p class="fade">Un punto da vueltas en una rueda.</p>
+    <p class="fade">Olvida la rueda. Mira solo la <b>altura</b> del punto.</p>
+    <p class="fade">Si anotamos esa altura a lo largo del tiempo, aparece una <b>sinusoide</b>.</p>
+    <p class="fade key">Es la onda más suave que existe. Será nuestro ladrillo.</p>
+    <p class="ask">¿Dónde está el punto cuando la onda está en su cima? ¿Y cuando cruza el centro?</p>
+  </div>
+  <div class="stage">
+    <canvas id="cv2" class="h300 touch"></canvas>
+    <div class="controls">
+      <button class="btn" id="b2play">Pausa</button>
+      <span class="hint">Arrastra el punto rojo para girar la rueda tú mismo.</span>
+    </div>
+  </div>
+</section>
+
+<!-- 03 TRES PERILLAS -->
+<section class="ch" id="c3" data-title="Tres perillas">
+  <div class="txt">
+    <div class="num">03</div>
+    <h2 class="fade">Tres perillas</h2>
+    <p class="fade">Toda sinusoide se describe con solo tres números.</p>
+    <p class="fade"><b>Amplitud:</b> el tamaño de la rueda. Qué tan alta es la onda.</p>
+    <p class="fade"><b>Frecuencia:</b> qué tan rápido gira. Cuántas vueltas por segundo.</p>
+    <p class="fade"><b>Fase:</b> dónde arranca el punto.</p>
+    <p class="fade key">Reto: copia la onda gris.</p>
+    <p class="ask">¿Alguna perilla cambia la <i>forma</i> de la onda? ¿O solo la estira y la mueve?</p>
+  </div>
+  <div class="stage">
+    <canvas id="cv3" class="h300"></canvas>
+    <div class="controls">
+      <label class="knob"><span>Amplitud</span><input id="k3a" type="range" min="0" max="1.5" step="0.05" value="0.75"><output></output></label>
+      <label class="knob"><span>Frecuencia</span><input id="k3f" type="range" min="0.5" max="4" step="0.5" value="1"><output></output></label>
+      <label class="knob"><span>Fase</span><input id="k3p" type="range" min="0" max="345" step="15" value="0"><output></output></label>
+    </div>
+    <div class="controls">
+      <span class="status" id="s3">Reto 1 de 3: iguala la onda gris</span>
+      <button class="btn solid" id="b3next" style="display:none">Siguiente reto →</button>
+    </div>
+  </div>
+</section>
+
+<!-- 04 SONIDO -->
+<section class="ch" id="c4" data-title="Escuchar una onda">
+  <div class="txt">
+    <div class="num">04</div>
+    <h2 class="fade">Escuchar una onda</h2>
+    <p class="fade">Si la onda vibra cientos de veces por segundo, ya no se ve… <b>se oye</b>.</p>
+    <p class="fade">Más <b>frecuencia</b>: más agudo.</p>
+    <p class="fade">Más <b>amplitud</b>: más fuerte.</p>
+    <p class="fade key">Una sinusoide sola suena limpia, como un diapasón. Recuerda este sonido.</p>
+    <p class="ask">¿Qué instrumento suena parecido? ¿Cuál suena muy distinto?</p>
+  </div>
+  <div class="stage">
+    <canvas id="cv4" class="h220"></canvas>
+    <div class="controls">
+      <button class="btn solid" id="b4play">▶ Escuchar</button>
+      <label class="knob"><span>Frecuencia</span><input id="k4f" type="range" min="0" max="100" value="33"><output></output></label>
+      <label class="knob"><span>Amplitud</span><input id="k4a" type="range" min="0" max="1" step="0.01" value="0.6"><output></output></label>
+    </div>
+    <p class="hint">Sube el volumen del dispositivo. El sonido empieza suave.</p>
+  </div>
+</section>
+
+<!-- 05 SUMA -->
+<section class="ch" id="c5" data-title="Sumar ondas">
+  <div class="txt">
+    <div class="num">05</div>
+    <h2 class="fade">Sumar ondas</h2>
+    <p class="fade">¿Qué pasa si juntamos dos ondas?</p>
+    <p class="fade key">Sumar ondas es <b>sumar sus alturas</b>, instante a instante.</p>
+    <p class="fade"><b>Arrastra la línea vertical</b> y compruébalo.</p>
+    <p class="fade">Si suben juntas, se <b>refuerzan</b>. Si una sube cuando la otra baja, se <b>anulan</b>.</p>
+    <p class="ask">¿Puede la suma ser más pequeña que cada onda por separado?</p>
+  </div>
+  <div class="stage">
+    <canvas id="cv5" class="h420 touch"></canvas>
+    <div class="controls">
+      <div class="group"><h4 style="color:#e4572e">Onda A</h4>
+        <label class="knob a"><span>Amplitud</span><input id="k5aa" type="range" min="0" max="1" step="0.05" value="1"><output></output></label>
+        <label class="knob a"><span>Frecuencia</span><input id="k5af" type="range" min="0.5" max="4" step="0.5" value="1"><output></output></label>
+      </div>
+      <div class="group"><h4 style="color:#2e86ab">Onda B</h4>
+        <label class="knob b"><span>Amplitud</span><input id="k5ba" type="range" min="0" max="1" step="0.05" value="0.5"><output></output></label>
+        <label class="knob b"><span>Frecuencia</span><input id="k5bf" type="range" min="0.5" max="4" step="0.5" value="3"><output></output></label>
+        <label class="knob b"><span>Fase</span><input id="k5bp" type="range" min="0" max="345" step="15" value="0"><output></output></label>
+      </div>
+    </div>
+    <div class="controls chips">
+      <button class="chip" data-p="ref">Se refuerzan</button>
+      <button class="chip" data-p="anu">Se anulan</button>
+      <button class="chip" data-p="mix">Distinto ritmo</button>
+    </div>
+  </div>
+</section>
+
+<!-- 06 RUEDAS -->
+<section class="ch" id="c6" data-title="Ruedas sobre ruedas">
+  <div class="txt">
+    <div class="num">06</div>
+    <h2 class="fade">Ruedas sobre ruedas</h2>
+    <p class="fade">Ahora, la suma con ruedas.</p>
+    <p class="fade">Pon una rueda pequeña en el borde de una grande.</p>
+    <p class="fade">La punta de la última rueda dibuja la suma.</p>
+    <p class="fade key"><b>Sumar ondas = encadenar ruedas.</b></p>
+    <p class="ask">Si la segunda rueda es muy pequeña, ¿cuánto cambia la onda?</p>
+  </div>
+  <div class="stage">
+    <canvas id="cv6" class="h340"></canvas>
+    <div class="controls">
+      <div class="group"><h4 style="color:#e4572e">Rueda 1 · 1 vuelta</h4>
+        <label class="knob a"><span>Tamaño</span><input id="k6a1" type="range" min="0" max="1" step="0.05" value="1"><output></output></label>
+      </div>
+      <div class="group"><h4 style="color:#2e86ab">Rueda 2</h4>
+        <label class="knob b"><span>Tamaño</span><input id="k6a2" type="range" min="0" max="0.7" step="0.05" value="0.4"><output></output></label>
+        <label class="knob b"><span>Vueltas</span><input id="k6f2" type="range" min="1" max="6" step="1" value="3"><output></output></label>
+      </div>
+      <div class="group"><h4 style="color:#e09f00">Rueda 3</h4>
+        <label class="knob c"><span>Tamaño</span><input id="k6a3" type="range" min="0" max="0.5" step="0.05" value="0"><output></output></label>
+        <label class="knob c"><span>Vueltas</span><input id="k6f3" type="range" min="1" max="8" step="1" value="5"><output></output></label>
+      </div>
+    </div>
+    <div class="controls"><label class="hint"><input type="checkbox" id="k6each"> Ver cada onda por separado</label></div>
+  </div>
+</section>
+
+<!-- 07 ARMÓNICOS -->
+<section class="ch" id="c7" data-title="Los armónicos">
+  <div class="txt">
+    <div class="num">07</div>
+    <h2 class="fade">Los armónicos</h2>
+    <p class="fade">La onda base marca el ritmo: <b>1 vuelta por periodo</b>.</p>
+    <p class="fade">Cambia cuántas vueltas da la segunda.</p>
+    <p class="fade">Con 2, 3 o 4 vueltas exactas, la suma se repite al mismo ritmo que la base.</p>
+    <p class="fade key">Esas ondas de 2×, 3×, 4×… vueltas se llaman <b>armónicos</b>.</p>
+    <p class="fade">Para fabricar una onda periódica <b>solo hacen falta armónicos</b>.</p>
+    <p class="ask">¿Qué pasa con 1,5 vueltas? ¿Cada cuánto se repite entonces?</p>
+  </div>
+  <div class="stage">
+    <canvas id="cv7" class="h300"></canvas>
+    <div class="controls">
+      <label class="knob"><span>Vueltas de la 2ª</span><input id="k7f" type="range" min="0.5" max="4" step="0.05" value="1.7"><output></output></label>
+    </div>
+    <div class="controls">
+      <div class="chips" id="ch7"><button class="chip" data-f="2">2×</button><button class="chip" data-f="3">3×</button><button class="chip" data-f="4">4×</button><button class="chip" data-f="1.5">1,5×</button><button class="chip" data-f="2.3">2,3×</button></div>
+      <span class="status" id="s7"></span>
+    </div>
+  </div>
+</section>
+
+<!-- 08 RETO CUADRADA -->
+<section class="ch" id="c8" data-title="El reto: hacer esquinas">
+  <div class="txt">
+    <div class="num">08</div>
+    <h2 class="fade">El reto: hacer esquinas</h2>
+    <p class="fade">Esta es una <b>onda cuadrada</b>: saltos bruscos, esquinas, tramos planos.</p>
+    <p class="fade">Las sinusoides son suaves. ¿Se pueden hacer esquinas con ellas?</p>
+    <p class="fade key"><b>Sube y baja las barras</b> (una por armónico) hasta llegar a la meta.</p>
+    <p class="ask">En la receta final, ¿para qué sirven los armónicos pares?</p>
+  </div>
+  <div class="stage">
+    <canvas id="cv8" class="h260"></canvas>
+    <canvas id="bars8" class="h180 touch" style="margin-top:8px"></canvas>
+    <div class="controls">
+      <span style="font-weight:700;min-width:130px" id="sc8">Parecido: 0%</span>
+      <div class="meter"><i id="m8"></i><b style="left:92%"></b></div>
+    </div>
+    <div class="controls">
+      <button class="btn" id="b8hint">Pista</button>
+      <button class="btn" id="b8sol">Ver solución</button>
+      <button class="btn" id="b8reset">Reiniciar</button>
+      <label class="hint"><input type="checkbox" id="k8each" checked> Ver cada armónico</label>
+    </div>
+    <div class="hint" id="h8"></div>
+    <div class="reveal" id="r8">¡Lo lograste! La receta de la onda cuadrada: <b>solo armónicos impares</b>, cada vez más pequeños: <b>1, 1/3, 1/5, 1/7…</b></div>
+  </div>
+</section>
+
+<!-- 09 MÁS INGREDIENTES -->
+<section class="ch" id="c9" data-title="Más ingredientes">
+  <div class="txt">
+    <div class="num">09</div>
+    <h2 class="fade">Más ingredientes</h2>
+    <p class="fade">Con más armónicos, la copia mejora.</p>
+    <p class="fade">Una esquina perfecta necesitaría <b>infinitos</b>.</p>
+    <p class="fade key">Esa suma sin fin de armónicos es una <b>serie de Fourier</b>.</p>
+    <p class="fade">Mira junto a los saltos: siempre queda un pequeño pico. (Se llama <i>fenómeno de Gibbs</i>).</p>
+    <p class="ask">¿Qué forma necesita menos armónicos para verse bien? ¿Por qué crees que pasa?</p>
+  </div>
+  <div class="stage">
+    <canvas id="cv9" class="h340"></canvas>
+    <div class="controls">
+      <div class="chips" id="ch9"><button class="chip on" data-s="square">Cuadrada</button><button class="chip" data-s="triangle">Triangular</button><button class="chip" data-s="saw">Diente de sierra</button></div>
+    </div>
+    <div class="controls">
+      <label class="knob"><span>Armónicos</span><input id="k9n" type="range" min="1" max="60" step="1" value="3"><output></output></label>
+    </div>
+  </div>
+</section>
+
+<!-- 10 RECETA -->
+<section class="ch" id="c10" data-title="La receta">
+  <div class="txt">
+    <div class="num">10</div>
+    <h2 class="fade">La receta</h2>
+    <p class="fade">Cada forma tiene su <b>receta</b>: cuánto lleva de cada armónico.</p>
+    <p class="fade key">Esa lista de barras se llama <b>espectro</b>.</p>
+    <p class="fade">Escucha: es la misma nota con distinta receta. A esa diferencia la llamamos <b>timbre</b>.</p>
+    <p class="fade"><b>Toca una barra</b> para quitar ese ingrediente.</p>
+    <p class="ask">Si a la cuadrada le quitas todo menos el 1, ¿a qué suena?</p>
+  </div>
+  <div class="stage">
+    <canvas id="cv10" class="h200"></canvas>
+    <canvas id="bars10" class="h180" style="margin-top:8px;cursor:pointer"></canvas>
+    <div class="controls">
+      <div class="chips" id="ch10">
+        <button class="chip on" data-s="sine">Sinusoide</button><button class="chip" data-s="square">Cuadrada</button><button class="chip" data-s="triangle">Triangular</button><button class="chip" data-s="saw">Sierra</button><button class="chip" data-s="organ">Órgano</button>
+      </div>
+      <button class="btn solid" id="b10play">▶ Escuchar</button>
+    </div>
+  </div>
+</section>
+
+<!-- 11 DETECTOR -->
+<section class="ch" id="c11" data-title="El detector">
+  <div class="txt">
+    <div class="num">11</div>
+    <h2 class="fade">El detector</h2>
+    <p class="fade">Al revés: si tengo la onda, ¿cómo encuentro su receta?</p>
+    <p class="fade">Se compara con una <b>onda de prueba</b>, instante a instante:</p>
+    <p class="fade">misma dirección → <b style="color:#2f9e44">verde</b>. Direcciones opuestas → <b style="color:#d6336c">rojo</b>.</p>
+    <p class="fade key">Si gana el verde, el ingrediente <b>está</b>. Si empatan, <b>no está</b>.</p>
+    <p class="fade">Esta onda tiene un solo ingrediente. ¿Cuál?</p>
+    <p class="ask">¿Por qué las pruebas equivocadas siempre terminan en empate?</p>
+  </div>
+  <div class="stage">
+    <canvas id="cv11" class="h380"></canvas>
+    <div class="controls">
+      <span class="hint" style="font-weight:700">Probar armónico:</span>
+      <div class="chips" id="ch11"></div>
+    </div>
+    <div class="controls">
+      <div class="tug"><div class="g" id="g11"></div><div class="r" id="r11"></div><i class="mid"></i></div>
+    </div>
+    <div class="verdict" id="v11"></div>
+  </div>
+</section>
+
+<!-- 12 MISTERIO -->
+<section class="ch" id="c12" data-title="Desenmascarar una onda">
+  <div class="txt">
+    <div class="num">12</div>
+    <h2 class="fade">Desenmascarar una onda</h2>
+    <p class="fade">Esta onda misteriosa tiene varios ingredientes.</p>
+    <p class="fade"><b>Prueba cada armónico.</b> Lo que gana el verde dice cuánto hay de él.</p>
+    <p class="fade">Con la receta completa, reconstrúyela.</p>
+    <p class="fade key">Así funciona el análisis de Fourier: <b>un detector por cada armónico</b>.</p>
+    <p class="fade small">Detalle: si un ingrediente arranca desplazado (otra fase), se usan dos pruebas por armónico. La idea es la misma.</p>
+    <p class="ask">¿Hace falta probar el armónico 100? ¿Cómo lo sabrías?</p>
+  </div>
+  <div class="stage">
+    <canvas id="cv12" class="h380"></canvas>
+    <div class="controls">
+      <span class="hint" style="font-weight:700">Probar:</span>
+      <div class="chips" id="ch12"></div>
+      <div class="tug" style="max-width:260px"><div class="g" id="g12"></div><div class="r" id="r12"></div><i class="mid"></i></div>
+    </div>
+    <canvas id="bars12" class="h180" style="margin-top:6px"></canvas>
+    <div class="controls">
+      <button class="btn solid" id="b12rec">Reconstruir</button>
+      <button class="btn" id="b12new">Otra onda misteriosa</button>
+      <span class="status" id="s12">Receta: 0 de 6 probados</span>
+    </div>
+  </div>
+</section>
+
+<!-- 13 TU ONDA -->
+<section class="ch" id="c13" data-title="Tu onda, tu receta">
+  <div class="txt">
+    <div class="num">13</div>
+    <h2 class="fade">Tu onda, tu receta</h2>
+    <p class="fade">Ahora tú. <b>Dibuja cualquier forma</b>: será un periodo.</p>
+    <p class="fade">Los detectores encuentran su receta al instante.</p>
+    <p class="fade">Elige cuántos armónicos usar y compara.</p>
+    <p class="fade key">Escúchala: tu dibujo tiene sonido.</p>
+    <p class="ask">¿Qué dibujos necesitan muchos armónicos? ¿Cuáles pocos?</p>
+  </div>
+  <div class="stage">
+    <canvas id="cv13" class="h260 touch"></canvas>
+    <canvas id="bars13" class="h180" style="margin-top:6px"></canvas>
+    <div class="controls">
+      <label class="knob"><span>Armónicos</span><input id="k13n" type="range" min="1" max="40" step="1" value="6"><output></output></label>
+      <button class="btn solid" id="b13play">▶ Escuchar</button>
+    </div>
+    <div class="controls chips" id="ch13">
+      <button class="chip" data-s="beat">Latido</button><button class="chip" data-s="step">Escalón</button><button class="chip" data-s="hill">Colina</button><button class="chip" data-s="zig">Zigzag</button>
+    </div>
+  </div>
+</section>
+
+<!-- 14 EPICICLOS 2D -->
+<section class="ch" id="c14" data-title="Dibujar con círculos">
+  <div class="txt">
+    <div class="num">14</div>
+    <h2 class="fade">Dibujar con círculos</h2>
+    <p class="fade">Hasta ahora, la punta solo subía y bajaba.</p>
+    <p class="fade">Si la dejamos moverse <b>en todas direcciones</b>, puede dibujar cualquier figura.</p>
+    <p class="fade"><b>Dibuja una figura cerrada.</b> Las ruedas la volverán a trazar.</p>
+    <p class="fade key"><b>Cualquier dibujo es una suma de círculos.</b></p>
+    <p class="ask">¿Qué ruedas hacen el trabajo grueso? ¿Y para qué sirven las diminutas?</p>
+  </div>
+  <div class="stage">
+    <canvas id="cv14" class="h460 touch"></canvas>
+    <div class="controls">
+      <label class="knob"><span>Ruedas</span><input id="k14n" type="range" min="1" max="150" step="1" value="40"><output></output></label>
+    </div>
+    <div class="controls chips" id="ch14">
+      <button class="chip" data-s="heart">Corazón</button><button class="chip" data-s="star">Estrella</button><button class="chip" data-s="note">Nota musical</button>
+      <span class="hint">…o dibuja la tuya directamente en el recuadro.</span>
+    </div>
+  </div>
+</section>
+
+<!-- 15 QUIZ -->
+<section class="ch" id="c15" data-title="Pon a prueba tu ojo">
+  <div class="txt">
+    <div class="num">15</div>
+    <h2 class="fade">Pon a prueba tu ojo</h2>
+    <p class="fade">Arriba hay una receta.</p>
+    <p class="fade key">¿Qué onda se cocina con ella?</p>
+    <p class="fade">Pista: los armónicos grandes y rápidos traen detalles y esquinas.</p>
+  </div>
+  <div class="stage">
+    <canvas id="bars15" class="h180"></canvas>
+    <div class="quiz" id="quiz"><button><canvas></canvas></button><button><canvas></canvas></button><button><canvas></canvas></button></div>
+    <div class="controls">
+      <span class="status" id="s15">Ronda 1 de 5</span>
+      <button class="btn solid" id="b15next" style="display:none">Siguiente →</button>
+    </div>
+  </div>
+</section>
+
+<!-- 16 SÍNTESIS -->
+<section class="ch" id="c16" data-title="En limpio">
+  <div class="wrap">
+    <div class="num" style="font:800 15px Inter;color:var(--accent);letter-spacing:.12em">16</div>
+    <h2>La serie de Fourier, en limpio</h2>
+    <ol class="ideas" id="ideas">
+      <li>La onda más simple es la sinusoide: la altura de un punto que gira. <a href="#c2">cap. 2</a></li>
+      <li>Toda sinusoide tiene tamaño, velocidad y punto de partida. <a href="#c3">cap. 3</a></li>
+      <li>Sumar ondas es sumar alturas… o encadenar ruedas. <a href="#c5">cap. 5–6</a></li>
+      <li>Una onda periódica solo usa armónicos: 1, 2, 3… veces su frecuencia. <a href="#c7">cap. 7</a></li>
+      <li>Toda onda periódica es una suma de armónicos: su serie de Fourier. <a href="#c8">cap. 8–9</a></li>
+      <li>Lo suave necesita pocos ingredientes. Los saltos, infinitos. <a href="#c9">cap. 9</a></li>
+      <li>Cuánto lleva de cada armónico es su receta: el espectro. <a href="#c10">cap. 10</a></li>
+      <li>La receta se descubre comparando la onda con cada armónico. <a href="#c11">cap. 11–12</a></li>
+    </ol>
+    <div style="margin-top:20px;display:flex;gap:10px"><button class="btn solid" id="b16next">Siguiente idea</button><button class="btn" id="b16all">Ver todas</button></div>
+    <div class="final" id="final">
+      <p class="quote">Toda forma que se repite<br>es una suma de giros.</p>
+      <h3 style="margin-bottom:12px">¿Dónde vive Fourier hoy?</h3>
+      <div class="apps">
+        <div><b>🎚️ Música</b>Ecualizadores y sintetizadores ajustan la receta del sonido.</div>
+        <div><b>🎧 MP3</b>Guarda solo los ingredientes que el oído alcanza a percibir.</div>
+        <div><b>🖼️ JPEG</b>La misma idea, pero con imágenes: descarta los detalles invisibles.</div>
+        <div><b>🩻 Medicina</b>La resonancia magnética reconstruye imágenes con Fourier.</div>
+        <div><b>📱 Teléfonos</b>Tu voz viaja separada en frecuencias, como una receta.</div>
+        <div><b>🌍 Terremotos</b>Los sismólogos leen el espectro de cada temblor.</div>
+      </div>
+      <p class="hist">Fourier llegó a esta idea en 1807, estudiando cómo viaja el calor. Los grandes matemáticos de su época dudaron: ¿esquinas hechas con curvas suaves? <b>Tenía razón.</b></p>
+    </div>
+  </div>
+</section>
+<footer>Series de Fourier · una clase interactiva</footer>
+
+<script>
+"use strict";
+/* ================= utilidades ================= */
+const TAU = Math.PI*2, $ = s=>document.querySelector(s), $$ = s=>[...document.querySelectorAll(s)];
+const COLORS = ['#e4572e','#2e86ab','#e09f00','#3a9e4f','#a23b72','#6a4c93','#f07167','#0081a7','#b5838d','#588157','#bc6c25','#4361ee','#c9184a','#2a9d8f','#8d6a9f','#e76f51'];
+const hc = k => COLORS[((k-1)%COLORS.length+COLORS.length)%COLORS.length];
+const INK='#1d1b16', MUTED='#9a9282', GRID='#e6dfd0', OK='#2f9e44', BAD='#d6336c';
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+function rgba(hex,a){const n=parseInt(hex.slice(1),16);return `rgba(${n>>16},${(n>>8)&255},${n&255},${a})`}
+
+function setupCanvas(cv,onResize){
+  const ctx=cv.getContext('2d'); const s={cv,ctx,w:1,h:1};
+  const fit=()=>{const r=cv.getBoundingClientRect();const d=Math.min(2,window.devicePixelRatio||1);
+    s.w=Math.max(1,r.width);s.h=Math.max(1,r.height);cv.width=Math.round(s.w*d);cv.height=Math.round(s.h*d);
+    ctx.setTransform(d,0,0,d,0,0);ctx.lineCap='round';ctx.lineJoin='round';onResize&&onResize(s);};
+  new ResizeObserver(fit).observe(cv); fit(); return s;
+}
+function ptr(e,cv){const r=cv.getBoundingClientRect();return {x:e.clientX-r.left,y:e.clientY-r.top}}
+function onDrag(cv,{down,move,up}){
+  let act=false;
+  cv.addEventListener('pointerdown',e=>{act=true;cv.setPointerCapture(e.pointerId);down&&down(ptr(e,cv),e);});
+  cv.addEventListener('pointermove',e=>{if(act)move&&move(ptr(e,cv),e);});
+  const end=e=>{if(act){act=false;up&&up(ptr(e,cv),e);}};
+  cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',end);
+}
+function evalR(c,t,dc=0){let s=dc;for(const q of c)s+=q.a*Math.sin(TAU*q.k*t+q.p);return s}
+function curve(ctx,x0,x1,fy,col,lw=2,dash){ctx.beginPath();let first=true;for(let x=x0;x<=x1+0.01;x+=1.5){const y=fy(x);if(first){ctx.moveTo(x,y);first=false}else ctx.lineTo(x,y)}
+  ctx.strokeStyle=col;ctx.lineWidth=lw;ctx.setLineDash(dash||[]);ctx.stroke();ctx.setLineDash([])}
+function seg(ctx,x0,y0,x1,y1,col,lw=1,dash){ctx.beginPath();ctx.moveTo(x0,y0);ctx.lineTo(x1,y1);ctx.strokeStyle=col;ctx.lineWidth=lw;ctx.setLineDash(dash||[]);ctx.stroke();ctx.setLineDash([])}
+function dot(ctx,x,y,r,col){ctx.beginPath();ctx.arc(x,y,r,0,TAU);ctx.fillStyle=col;ctx.fill()}
+function ring(ctx,x,y,r,col,lw=1){ctx.beginPath();ctx.arc(x,y,Math.max(0,r),0,TAU);ctx.strokeStyle=col;ctx.lineWidth=lw;ctx.stroke()}
+function text(ctx,t,x,y,col=MUTED,align='left',size=12,weight=600){ctx.fillStyle=col;ctx.font=`${weight} ${size}px Inter,system-ui,sans-serif`;ctx.textAlign=align;ctx.textBaseline='alphabetic';ctx.fillText(t,x,y)}
+function knob(id,fmt=v=>v){const el=document.getElementById(id);const out=el.parentElement.querySelector('output');
+  const upd=()=>{if(out)out.textContent=fmt(+el.value)};el.addEventListener('input',upd);upd();
+  return {get v(){return +el.value},set v(x){el.value=x;upd()},el,upd,on(f){el.addEventListener('input',f)}}}
+const fmtNum=(v,d=2)=>(+v.toFixed(d)).toString().replace('.',',');
+
+/* recetas de formas clásicas */
+function shapeRecipe(name,N){const c=[];for(let k=1;k<=N;k++){
+  if(name==='square'){if(k%2)c.push({k,a:1/k,p:0})}
+  else if(name==='saw'){c.push({k,a:1/k,p:0})}
+  else if(name==='triangle'){if(k%2)c.push({k,a:1/(k*k),p:((k-1)/2)%2?Math.PI:0})}
+  else if(name==='sine'){if(k===1)c.push({k,a:1,p:0})}
+  else if(name==='organ'){const a={1:1,2:0.75,3:0.5,4:0.55,6:0.3,8:0.25}[k];if(a)c.push({k,a,p:0})}
+ }return c}
+function shapeExact(name,t){t=((t%1)+1)%1;
+  if(name==='square')return t<0.5?Math.PI/4:-Math.PI/4;
+  if(name==='saw')return Math.PI/2*(1-2*t);
+  if(name==='triangle'){const v=t<0.25?4*t:t<0.75?2-4*t:4*t-4;return Math.PI*Math.PI/8*v}
+  return Math.sin(TAU*t)}
+
+/* ruedas encadenadas (para ondas que suben y bajan) */
+function drawChain(ctx,cx,cy,comps,t,sc,alpha=1){
+  let x=cx,y=cy;
+  for(const c of comps){const th=TAU*c.k*t+c.p,r=c.a*sc;const nx=x+r*Math.cos(th),ny=y-r*Math.sin(th);
+    if(r>0.6){ring(ctx,x,y,r,rgba(hc(c.k),0.35*alpha),1);seg(ctx,x,y,nx,ny,rgba(hc(c.k),alpha),1.6)}
+    x=nx;y=ny}
+  return {x,y};
+}
+/* onda que "sale" de la punta hacia la derecha */
+function flowWave(ctx,tip,gx,gx1,cy,sc,f,t,ppp,col,lw=2.5){
+  const y0=cy-sc*f(t);
+  seg(ctx,tip.x,tip.y,gx,y0,rgba('#1d1b16',0.35),1,[4,4]);
+  curve(ctx,gx,gx1,x=>cy-sc*f(t-(x-gx)/ppp),col,lw);
+  dot(ctx,tip.x,tip.y,4,INK);dot(ctx,gx,y0,4.5,col);
+}
+
+/* audio */
+let AC=null;
+function ac(){if(!AC)AC=new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();return AC}
+class Voice{
+  constructor(){this.osc=null;this.g=null}
+  get on(){return !!this.osc}
+  start(freq=220,gain=0.2){const a=ac();this.g=a.createGain();this.g.gain.value=0;this.g.connect(a.destination);
+    this.osc=a.createOscillator();this.osc.frequency.value=freq;this.osc.connect(this.g);this.osc.start();this.setGain(gain)}
+  setFreq(f){if(this.osc)this.osc.frequency.setTargetAtTime(f,ac().currentTime,0.02)}
+  setGain(v){if(this.g)this.g.gain.setTargetAtTime(v,ac().currentTime,0.04)}
+  setRecipe(comps,dc){if(!this.osc)return;let n=2;for(const c of comps)n=Math.max(n,c.k+1);
+    const re=new Float32Array(n),im=new Float32Array(n);let any=false;
+    for(const c of comps){if(c.a>1e-4){re[c.k]+=c.a*Math.sin(c.p);im[c.k]+=c.a*Math.cos(c.p);any=true}}
+    if(!any){im[1]=1e-6}
+    this.osc.setPeriodicWave(ac().createPeriodicWave(re,im));this.silent=!any}
+  stop(){if(!this.osc)return;const o=this.osc,g=this.g;g.gain.setTargetAtTime(0,ac().currentTime,0.04);setTimeout(()=>{try{o.stop()}catch(e){}g.disconnect()},250);this.osc=null;this.g=null}
+}
+
+/* barras (espectro / mezclador) */
+function Bars(cv,{n,max=1,mode='view',onChange,showVals=true}){
+  const B={n,max,vals:new Array(n).fill(0),muted:new Array(n).fill(false),unknown:null,mode};
+  const s=setupCanvas(cv,()=>B.draw&&B.draw());
+  B.geom=()=>{const pad=10,base=s.h-22,top=22;return {pad,base,top,H:base-top,slot:(s.w-pad*2)/B.n}};
+  B.draw=()=>{const {ctx,w,h}=s;ctx.clearRect(0,0,w,h);const g=B.geom();
+    seg(ctx,g.pad,g.base+.5,w-g.pad,g.base+.5,'#cfc7b5',1);
+    for(let i=0;i<B.n;i++){const bw=Math.min(46,g.slot*0.62),x=g.pad+i*g.slot+(g.slot-bw)/2;const v=B.vals[i];const bh=clamp(v/B.max,0,1)*g.H;const col=hc(i+1);
+      if(B.unknown&&B.unknown[i]){text(ctx,'?',x+bw/2,g.base-8,MUTED,'center',18,700)}
+      else if(B.muted[i]){ctx.setLineDash([3,3]);ctx.strokeStyle=rgba(col,.6);ctx.lineWidth=1.5;ctx.strokeRect(x,g.base-bh,bw,bh);ctx.setLineDash([])}
+      else if(bh>0.5){ctx.fillStyle=col;ctx.fillRect(x,g.base-bh,bw,bh)}
+      if(B.mode==='edit'){ctx.fillStyle='#fff';ctx.strokeStyle=col;ctx.lineWidth=2.5;ctx.beginPath();ctx.arc(x+bw/2,g.base-bh,Math.min(8,bw/2),0,TAU);ctx.fill();ctx.stroke()}
+      text(ctx,String(i+1),x+bw/2,h-6,MUTED,'center',11,700);
+      if(showVals&&!(B.unknown&&B.unknown[i])&&v>0.005&&g.slot>24)text(ctx,fmtNum(v),x+bw/2,g.base-bh-(B.mode==='edit'?13:5),INK,'center',10,600);
+    }};
+  if(mode==='edit'){
+    const set=p=>{const g=B.geom();const i=Math.floor((p.x-g.pad)/g.slot);if(i<0||i>=B.n)return;B.vals[i]=Math.round(clamp((g.base-p.y)/g.H*B.max,0,B.max)*100)/100;B.draw();onChange&&onChange(i)};
+    onDrag(cv,{down:set,move:set});
+  } else if(mode==='toggle'){
+    cv.addEventListener('click',e=>{const p=ptr(e,cv),g=B.geom();const i=Math.floor((p.x-g.pad)/g.slot);if(i<0||i>=B.n||B.vals[i]<0.005)return;B.muted[i]=!B.muted[i];B.draw();onChange&&onChange(i)});
+  }
+  return B;
+}
+
+/* escenas */
+const scenes=[];
+function scene(id,obj){obj.el=document.getElementById(id);obj.visible=false;scenes.push(obj);return obj}
+let TIME=0;
+
+/* ================= 00 PORTADA ================= */
+scene('c0',{
+  init(){this.s=setupCanvas($('#cv0'));this.t=0},
+  frame(dt){this.t+=dt*0.1;const {ctx,w,h}=this.s;ctx.clearRect(0,0,w,h);
+    const comps=shapeRecipe('square',13);const sc=Math.min(h*0.2,w*0.09);
+    const wide=w>900;const cx=wide?w*0.62:w*0.18,cy=wide?h*0.5:h*0.82;
+    const tip=drawChain(ctx,cx,cy,comps,this.t,sc);
+    const gx=cx+sc*1.35;flowWave(ctx,tip,gx,w+10,cy,sc,t=>evalR(comps,t),this.t,Math.max(160,(w-gx)/1.6),'#e4572e',3)}
+});
+
+/* ================= 01 PERIODICIDAD ================= */
+scene('c1',{
+  init(){const cv=$('#cv1');this.s=setupCanvas(cv);this.M=160;this.v=new Float32Array(this.M);this.reset();
+    this.P=knob('k1p',v=>v+' px');this.x0=24;this.dotx=0;
+    let last=-1;
+    const paint=(p)=>{const {h}=this.s;if(p.x<this.x0)return;const P=this.P.v;const u=((p.x-this.x0)%P)/P;const i=Math.floor(u*this.M);
+      const val=clamp((h/2-p.y)/(h/2-34),-1,1);
+      if(last>=0&&Math.abs(i-last)<this.M/2){const a=Math.min(i,last),b=Math.max(i,last);const va=this.v[last];for(let j=a;j<=b;j++){const f=b===a?1:(j-last)/(i-last);this.v[j]=va+(val-va)*f}}
+      this.v[i]=val;last=i;};
+    onDrag(cv,{down:p=>{last=-1;paint(p)},move:paint,up:()=>{last=-1}});
+    $('#b1clear').onclick=()=>this.v.fill(0);
+  },
+  reset(){for(let i=0;i<this.M;i++){const u=i/this.M;this.v[i]=0.95*Math.exp(-(((u-0.32)/0.025)**2))-0.4*Math.exp(-(((u-0.39)/0.025)**2))+0.28*Math.exp(-(((u-0.68)/0.07)**2))}},
+  val(u){const M=this.M,f=u*M,i=Math.floor(f)%M,j=(i+1)%M,r=f-Math.floor(f);return this.v[i]*(1-r)+this.v[j]*r},
+  frame(dt){const {ctx,w,h}=this.s,P=this.P.v,x0=this.x0,cy=h/2,A=h/2-34;ctx.clearRect(0,0,w,h);
+    seg(ctx,x0,cy,w-8,cy,GRID,1);
+    ctx.fillStyle='rgba(228,87,46,0.07)';ctx.fillRect(x0,18,P,h-52);
+    ctx.setLineDash([5,5]);ctx.strokeStyle='rgba(228,87,46,0.6)';ctx.lineWidth=1.5;ctx.strokeRect(x0,18,P,h-52);ctx.setLineDash([]);
+    for(let k=0,x=x0;x<w;k++,x+=P){
+      for(let s=x+P;s<w&&k===0;){break}
+      if(k>0)seg(ctx,x,24,x,h-40,GRID,1,[2,4]);
+      curve(ctx,x,Math.min(x+P,w-8),xx=>cy-A*this.val(((xx-x)/P)%1),k===0?'#e4572e':rgba('#1d1b16',0.55),k===0?3:2);
+    }
+    // corchete del periodo
+    const by=h-22;seg(ctx,x0,by,x0+P,by,INK,1.5);seg(ctx,x0,by-5,x0,by+5,INK,1.5);seg(ctx,x0+P,by-5,x0+P,by+5,INK,1.5);
+    text(ctx,'un periodo',x0+P/2,by-8,INK,'center',12,700);
+    // punto que recorre
+    this.dotx=(this.dotx+dt*90)%(w-x0-12);const dx=x0+this.dotx;const dy=cy-A*this.val(((dx-x0)%P)/P);
+    dot(ctx,dx,dy,6,INK);
+    text(ctx,'repeticiones: '+Math.floor(this.dotx/P),w-12,18,MUTED,'right',12,600);
+  }
+});
+
+/* ================= 02 RUEDA → SINUSOIDE ================= */
+scene('c2',{
+  init(){const cv=$('#cv2');this.s=setupCanvas(cv);this.th=0.6;this.play=true;this.drag=false;
+    $('#b2play').onclick=()=>{this.play=!this.play;$('#b2play').textContent=this.play?'Pausa':'Girar'};
+    const set=p=>{const g=this.g;if(!g)return;this.th=Math.atan2(-(p.y-g.cy),p.x-g.cx)};
+    onDrag(cv,{down:p=>{const g=this.g;if(Math.hypot(p.x-g.cx,p.y-g.cy)<g.R+40){this.drag=true;set(p)}},move:p=>{if(this.drag)set(p)},up:()=>{this.drag=false}});
+  },
+  frame(dt){const {ctx,w,h}=this.s;ctx.clearRect(0,0,w,h);
+    const R=Math.min(h/2-34,w*0.17,100),cx=R+24,cy=h/2;this.g={cx,cy,R};
+    if(this.play&&!this.drag)this.th+=dt*TAU*0.18;
+    const gx=cx+R+36,gx1=w-14,ppp=(gx1-gx)/1.75;
+    seg(ctx,cx-R-10,cy,gx1,cy,GRID,1);
+    ring(ctx,cx,cy,R,'#d8d0bf',2);
+    const px=cx+R*Math.cos(this.th),py=cy-R*Math.sin(this.th);
+    seg(ctx,cx,cy,px,py,rgba('#1d1b16',.35),1.5);
+    // altura
+    seg(ctx,px,cy,px,py,'#2e86ab',4);
+    text(ctx,'altura',px+(Math.cos(this.th)>0?8:-8),(cy+py)/2+4,'#2e86ab',Math.cos(this.th)>0?'left':'right',12,700);
+    // trazo de la onda
+    curve(ctx,gx,gx1,x=>cy-R*Math.sin(this.th-TAU*(x-gx)/ppp),'#1d1b16',2.5);
+    seg(ctx,px,py,gx,py,rgba('#1d1b16',.35),1,[4,4]);
+    seg(ctx,gx,cy,gx,py,'#2e86ab',4);
+    dot(ctx,gx,py,5,INK);
+    dot(ctx,px,py,this.drag?10:8,'#e4572e');
+    text(ctx,'tiempo →',gx1,cy+18,MUTED,'right',12,600);
+    text(ctx,'ahora',gx,h-12,MUTED,'center',11,600);
+  }
+});
+
+/* ================= 03 TRES PERILLAS ================= */
+scene('c3',{
+  targets:[{A:1,f:2,p:0},{A:0.5,f:1,p:90},{A:1.25,f:3,p:180}],
+  init(){this.s=setupCanvas($('#cv3'));this.i=0;this.done=false;
+    this.A=knob('k3a',v=>fmtNum(v));this.F=knob('k3f',v=>fmtNum(v)+' /s');this.P=knob('k3p',v=>v+'°');
+    [this.A,this.F,this.P].forEach(k=>k.on(()=>this.check()));
+    $('#b3next').onclick=()=>{this.i++;this.done=false;$('#b3next').style.display='none';this.status()};
+    this.status()},
+  status(){const s=$('#s3');if(this.i>=3){s.textContent='¡Dominas las tres perillas! ✓';s.className='status ok';return}
+    s.textContent=this.done?`¡Exacto! Reto ${this.i+1} superado ✓`:`Reto ${this.i+1} de 3: iguala la onda gris`;s.className='status'+(this.done?' ok':'')},
+  check(){if(this.i>=3||this.done)return;const T=this.targets[this.i];
+    if(Math.abs(this.A.v-T.A)<0.03&&this.F.v===T.f&&((this.P.v-T.p)%360+360)%360===0){this.done=true;this.status();if(this.i<2)$('#b3next').style.display='inline-block';else{this.i=3;this.status()}}},
+  frame(dt){const {ctx,w,h}=this.s;ctx.clearRect(0,0,w,h);TIME;
+    const A=this.A.v,f=this.F.v,ph=this.P.v*Math.PI/180;
+    const maxR=Math.min(50,w*0.1),cx=16+maxR,cy=h/2,r=A/1.5*maxR;
+    const gx=cx+maxR+26,gx1=w-12,gs=(h/2-22)/1.5;
+    this.tc=((this.tc||0)+dt*0.35)%2;const tc=this.tc;
+    seg(ctx,gx,cy,gx1,cy,GRID,1);
+    for(let s=0;s<=2;s++){const x=gx+(gx1-gx)*s/2;seg(ctx,x,cy-4,x,cy+4,MUTED,1);text(ctx,s+' s',x,cy+18,MUTED,'center',11)}
+    if(this.i<3){const T=this.targets[this.i];curve(ctx,gx,gx1,x=>cy-gs*T.A*Math.sin(TAU*T.f*2*(x-gx)/(gx1-gx)+T.p*Math.PI/180),'rgba(29,27,22,0.18)',9)}
+    curve(ctx,gx,gx1,x=>cy-gs*A*Math.sin(TAU*f*2*(x-gx)/(gx1-gx)+ph),'#e4572e',2.5);
+    const xc=gx+(gx1-gx)*tc/2;dot(ctx,xc,cy-gs*A*Math.sin(TAU*f*tc+ph),5,INK);
+    // rueda en miniatura
+    ring(ctx,cx,cy,maxR,'#eee7d8',1);ring(ctx,cx,cy,r,'#e4572e',2);
+    const th=TAU*f*tc+ph;dot(ctx,cx+r*Math.cos(th),cy-r*Math.sin(th),4.5,INK);seg(ctx,cx,cy,cx+r*Math.cos(th),cy-r*Math.sin(th),rgba('#1d1b16',.4),1.2);
+    // marca de inicio (fase)
+    const s0x=cx+maxR*Math.cos(ph),s0y=cy-maxR*Math.sin(ph);dot(ctx,s0x,s0y,3,'#2e86ab');
+    text(ctx,'rueda',cx,h-10,MUTED,'center',11)}
+});
+
+/* ================= 04 SONIDO ================= */
+scene('c4',{
+  init(){this.s=setupCanvas($('#cv4'));this.voice=new Voice();this.ph=0;
+    const hz=v=>110*Math.pow(2,3*v/100);this.hz=hz;
+    this.F=knob('k4f',v=>Math.round(hz(v))+' Hz');this.A=knob('k4a',v=>Math.round(v*100)+'%');
+    this.F.on(()=>this.voice.setFreq(hz(this.F.v)));this.A.on(()=>this.voice.setGain(this.A.v*0.22));
+    $('#b4play').onclick=()=>{if(this.voice.on){this.voice.stop();$('#b4play').textContent='▶ Escuchar'}else{this.voice.start(hz(this.F.v),this.A.v*0.22);this.voice.osc.type='sine';$('#b4play').textContent='■ Detener'}}},
+  onHide(){if(this.voice.on){this.voice.stop();$('#b4play').textContent='▶ Escuchar'}},
+  frame(dt){const {ctx,w,h}=this.s;ctx.clearRect(0,0,w,h);const f=this.hz(this.F.v),A=this.A.v;const cyc=f/45;
+    this.ph+=dt*(this.voice.on?1.2:0.3);
+    seg(ctx,10,h/2,w-10,h/2,GRID,1);
+    curve(ctx,10,w-10,x=>h/2-(h/2-16)*A*Math.sin(TAU*(cyc*(x-10)/(w-20)-this.ph)),this.voice.on?'#e4572e':'#1d1b16',2.5);
+    text(ctx,`${Math.round(f)} vibraciones por segundo`,14,20,MUTED,'left',12,600);
+    if(this.voice.on){for(let i=0;i<3;i++){const r=((TIME*40+i*25)%75);ring(ctx,w-36,32,r*0.4,rgba('#e4572e',1-r/75),2)}}}
+});
+
+/* ================= 05 SUMA ================= */
+scene('c5',{
+  init(){const cv=$('#cv5');this.s=setupCanvas(cv);this.cx=0.33;this.auto=true;
+    this.aa=knob('k5aa',v=>fmtNum(v));this.af=knob('k5af',v=>fmtNum(v)+' /s');
+    this.ba=knob('k5ba',v=>fmtNum(v));this.bf=knob('k5bf',v=>fmtNum(v)+' /s');this.bp=knob('k5bp',v=>v+'°');
+    const set=p=>{const x0=70,x1=this.s.w-14;this.cx=clamp((p.x-x0)/(x1-x0),0,1);this.auto=false};
+    onDrag(cv,{down:set,move:set});
+    $$('#c5 .chip').forEach(b=>b.onclick=()=>{const p=b.dataset.p;
+      if(p==='ref'){this.aa.v=1;this.af.v=1;this.ba.v=0.6;this.bf.v=1;this.bp.v=0}
+      if(p==='anu'){this.aa.v=1;this.af.v=1;this.ba.v=1;this.bf.v=1;this.bp.v=180}
+      if(p==='mix'){this.aa.v=1;this.af.v=1;this.ba.v=0.5;this.bf.v=3;this.bp.v=0}
+      $$('#c5 .chip').forEach(c=>c.classList.toggle('on',c===b))})},
+  frame(dt){const {ctx,w,h}=this.s;ctx.clearRect(0,0,w,h);
+    if(this.auto)this.cx=(this.cx+dt*0.06)%1;
+    const x0=70,x1=w-14,rh=h/3,sc=(rh/2-10)/2.05;
+    const fa=t=>this.aa.v*Math.sin(TAU*this.af.v*t),fb=t=>this.ba.v*Math.sin(TAU*this.bf.v*t+this.bp.v*Math.PI/180);
+    const T=x=>2*(x-x0)/(x1-x0);
+    const rows=[{n:'Onda A',f:fa,c:'#e4572e'},{n:'Onda B',f:fb,c:'#2e86ab'},{n:'A + B',f:t=>fa(t)+fb(t),c:INK}];
+    const xc=x0+this.cx*(x1-x0),tc=2*this.cx,va=fa(tc),vb=fb(tc);
+    rows.forEach((r,i)=>{const cy=rh*i+rh/2;seg(ctx,x0,cy,x1,cy,GRID,1);
+      text(ctx,r.n,10,cy+4,r.c,'left',14,700);
+      if(i===2){curve(ctx,x0,x1,x=>cy-sc*fa(T(x)),rgba('#e4572e',.25),1.5);curve(ctx,x0,x1,x=>cy-sc*fb(T(x)),rgba('#2e86ab',.25),1.5)}
+      curve(ctx,x0,x1,x=>cy-sc*r.f(T(x)),r.c,i===2?3:2.2);
+      if(i<2){seg(ctx,i===0?x0+0:x0,rh*(i+1),x1,rh*(i+1),'#f0ebe0',1)}
+    });
+    // cursor
+    seg(ctx,xc,6,xc,h-6,rgba('#1d1b16',.5),1.5,[6,5]);
+    const y0=rh/2,y1=rh*1.5,y2=rh*2.5;
+    seg(ctx,xc,y0,xc,y0-sc*va,'#e4572e',5);dot(ctx,xc,y0-sc*va,4,'#e4572e');
+    seg(ctx,xc,y1,xc,y1-sc*vb,'#2e86ab',5);dot(ctx,xc,y1-sc*vb,4,'#2e86ab');
+    seg(ctx,xc-4,y2,xc-4,y2-sc*va,'#e4572e',5);
+    seg(ctx,xc+4,y2-sc*va,xc+4,y2-sc*(va+vb),'#2e86ab',5);
+    seg(ctx,xc-4,y2-sc*va,xc+4,y2-sc*va,rgba('#1d1b16',.4),1);
+    dot(ctx,xc,y2-sc*(va+vb),6,INK);
+    const f=v=>(v<0?'(−':'')+fmtNum(Math.abs(v))+(v<0?')':'');
+    const lbl=`${f(va)} + ${f(vb)} = ${(va+vb<0?'−':'')+fmtNum(Math.abs(va+vb))}`;
+    ctx.font='700 13px Inter,sans-serif';const tw=ctx.measureText(lbl).width;
+    const lx=clamp(xc-tw/2,x0,x1-tw);ctx.fillStyle='rgba(255,253,248,.9)';ctx.fillRect(lx-6,rh*2+4,tw+12,20);
+    text(ctx,lbl,lx,rh*2+19,INK,'left',13,700);
+    if(this.auto)text(ctx,'↔ arrastra',xc+8,16,MUTED,'left',11,600)}
+});
+
+/* ================= 06 RUEDAS SOBRE RUEDAS ================= */
+scene('c6',{
+  init(){this.s=setupCanvas($('#cv6'));this.t=0;
+    this.a1=knob('k6a1',v=>fmtNum(v));this.a2=knob('k6a2',v=>fmtNum(v));this.f2=knob('k6f2',v=>v+'×');this.a3=knob('k6a3',v=>fmtNum(v));this.f3=knob('k6f3',v=>v+'×')},
+  frame(dt){const {ctx,w,h}=this.s;ctx.clearRect(0,0,w,h);this.t+=dt*0.16;
+    const comps=[{k:1,a:this.a1.v,p:0,col:'#e4572e'},{k:this.f2.v,a:this.a2.v,p:0,col:'#2e86ab'},{k:this.f3.v,a:this.a3.v,p:0,col:'#e09f00'}];
+    const sc=Math.min((h/2-16)/2.2,(w*0.36)/(2*2.2)),cx=16+2.2*sc,cy=h/2;
+    // ruedas con colores propios por rueda
+    let x=cx,y=cy;for(const c of comps){const th=TAU*c.k*this.t,r=c.a*sc;const nx=x+r*Math.cos(th),ny=y-r*Math.sin(th);if(r>0.5){ring(ctx,x,y,r,rgba(c.col,.4),1.5);seg(ctx,x,y,nx,ny,c.col,2)}x=nx;y=ny}
+    const gx=cx+2.2*sc+20,gx1=w-10,ppp=(gx1-gx)/2;
+    seg(ctx,gx,cy,gx1,cy,GRID,1);
+    if($('#k6each').checked)comps.forEach(c=>{if(c.a>0)curve(ctx,gx,gx1,xx=>cy-sc*c.a*Math.sin(TAU*c.k*(this.t-(xx-gx)/ppp)),rgba(c.col,.55),1.5)});
+    flowWave(ctx,{x,y},gx,gx1,cy,sc,t=>evalR(comps,t),this.t,ppp,INK,3)}
+});
+
+/* ================= 07 ARMÓNICOS ================= */
+scene('c7',{
+  init(){this.s=setupCanvas($('#cv7'));this.F=knob('k7f',v=>fmtNum(v)+'×');
+    this.F.on(()=>this.mark());$$('#ch7 .chip').forEach(b=>b.onclick=()=>{this.F.v=+b.dataset.f;this.mark()});this.mark()},
+  mark(){$$('#ch7 .chip').forEach(b=>b.classList.toggle('on',Math.abs(+b.dataset.f-this.F.v)<1e-6))},
+  frame(){const {ctx,w,h}=this.s;ctx.clearRect(0,0,w,h);const f=this.F.v;
+    const sum=t=>Math.sin(TAU*t)+0.6*Math.sin(TAU*f*t);
+    const x0=14,x1=w-14,cy=h/2+6,sc=(h/2-34)/1.6,T=x=>3*(x-x0)/(x1-x0);
+    seg(ctx,x0,cy,x1,cy,GRID,1);
+    for(let i=0;i<3;i++){const a=x0+(x1-x0)*i/3,b=x0+(x1-x0)*(i+1)/3;ctx.fillStyle=i%2?'rgba(0,0,0,0.025)':'rgba(0,0,0,0)';ctx.fillRect(a,14,b-a,h-28);text(ctx,'periodo '+(i+1),(a+b)/2,24,MUTED,'center',11,700);if(i)seg(ctx,a,30,a,h-10,'#d6cfbf',1,[3,4])}
+    curve(ctx,x0,x1,x=>cy-sc*Math.sin(TAU*T(x)),rgba('#e4572e',.35),1.5);
+    curve(ctx,x0,x1,x=>cy-sc*0.6*Math.sin(TAU*f*T(x)),rgba('#2e86ab',.35),1.5);
+    let mis=0;for(let i=0;i<=600;i++){const t=3*i/600;mis=Math.max(mis,Math.abs(sum(t)-sum(t%1)))}
+    const xa=x0+(x1-x0)/3;
+    curve(ctx,xa,x1,x=>cy-sc*sum(T(x)%1),mis<0.02?rgba('#2f9e44',.5):rgba('#d6336c',.55),6);
+    curve(ctx,x0,x1,x=>cy-sc*sum(T(x)),INK,2.5);
+    text(ctx,'— base   — 2ª onda   — suma   ▬ copia del periodo 1',x0,h-8,MUTED,'left',11,600);
+    const s=$('#s7');const isInt=Math.abs(f-Math.round(f))<1e-6;
+    if(mis<0.02){s.textContent=`✓ ${fmtNum(f)}× es un armónico: la suma se repite en cada periodo`;s.className='status ok'}
+    else{s.textContent=`✗ ${fmtNum(f)}× no es entero: la suma no repite el periodo`;s.className='status bad'}
+    void isInt}
+});
+
+/* ================= 08 RETO CUADRADA ================= */
+scene('c8',{
+  init(){this.s=setupCanvas($('#cv8'));this.won=false;this.hint=0;
+    this.bars=Bars($('#bars8'),{n:7,max:1.2,mode:'edit',onChange:()=>this.score()});
+    this.bars.vals[0]=0.5;this.bars.draw();
+    $('#b8reset').onclick=()=>{this.bars.vals.fill(0);this.bars.vals[0]=0.5;this.bars.draw();this.won=false;$('#r8').classList.remove('show');this.hint=0;$('#h8').textContent='';this.score()};
+    $('#b8sol').onclick=()=>{const tgt=[1,0,1/3,0,1/5,0,1/7];const st=[...this.bars.vals];let k=0;const step=()=>{k+=0.06;const e=Math.min(1,k);this.bars.vals=st.map((v,i)=>Math.round((v+(tgt[i]-v)*e)*100)/100);this.bars.draw();this.score();if(e<1)requestAnimationFrame(step)};step()};
+    const hints=['Pista 1: empieza con el armónico 1 cerca de 1.','Pista 2: los armónicos pares (2, 4, 6) no ayudan. Déjalos en cero.','Pista 3: cada impar es más pequeño que el anterior. Prueba el 3 cerca de 0,33.','Pista 4: el patrón es 1, 1/3, 1/5, 1/7…'];
+    $('#b8hint').onclick=()=>{$('#h8').textContent=hints[Math.min(this.hint,3)];this.hint++};
+    this.score()},
+  comps(){return this.bars.vals.map((a,i)=>({k:i+1,a,p:0}))},
+  score(){const c=this.comps();let e=0,t=0;const N=400;for(let i=0;i<N;i++){const u=(i+0.5)/N,tg=shapeExact('square',u),v=evalR(c,u);e+=(v-tg)**2;t+=tg*tg}
+    const sc=Math.max(0,1-e/t)*100;this.sc=sc;$('#sc8').textContent='Parecido: '+Math.round(sc)+'%';$('#m8').style.width=sc+'%';
+    $('#m8').style.background=sc>=92?'#2f9e44':'#e4572e';
+    if(sc>=92&&!this.won){this.won=true;$('#r8').classList.add('show')}},
+  frame(){const {ctx,w,h}=this.s;ctx.clearRect(0,0,w,h);const c=this.comps();
+    const x0=12,x1=w-12,cy=h/2,sc=(h/2-22)/1.25,T=x=>2*(x-x0)/(x1-x0);
+    seg(ctx,x0,cy,x1,cy,GRID,1);
+    curve(ctx,x0,x1,x=>cy-sc*shapeExact('square',T(x)),'rgba(29,27,22,0.18)',9);
+    if($('#k8each').checked)c.forEach(q=>{if(q.a>0.004)curve(ctx,x0,x1,x=>cy-sc*q.a*Math.sin(TAU*q.k*T(x)),rgba(hc(q.k),.45),1.3)});
+    curve(ctx,x0,x1,x=>cy-sc*evalR(c,T(x)),INK,2.8);
+    text(ctx,'gris: la meta · negro: tu suma',x0,h-8,MUTED,'left',11,600)}
+});
+
+/* ================= 09 MÁS INGREDIENTES ================= */
+scene('c9',{
+  init(){this.s=setupCanvas($('#cv9'));this.t=0;this.shape='square';this.N=knob('k9n',v=>v);
+    $$('#ch9 .chip').forEach(b=>b.onclick=()=>{this.shape=b.dataset.s;$$('#ch9 .chip').forEach(c=>c.classList.toggle('on',c===b))})},
+  frame(dt){const {ctx,w,h}=this.s;ctx.clearRect(0,0,w,h);this.t+=dt*0.12;
+    const comps=shapeRecipe(this.shape,this.N.v);const peak={square:0.79,triangle:1.23,saw:1.57}[this.shape];
+    const sc=Math.min((h/2-24)/(peak*1.12),w*0.12),cx=18+sc*1.25,cy=h/2;
+    const tip=drawChain(ctx,cx,cy,comps,this.t,sc);
+    const gx=cx+sc*1.4,gx1=w-10,ppp=(gx1-gx)/2;
+    seg(ctx,gx,cy,gx1,cy,GRID,1);
+    curve(ctx,gx,gx1,x=>cy-sc*shapeExact(this.shape,this.t-(x-gx)/ppp),'rgba(29,27,22,0.15)',8);
+    flowWave(ctx,tip,gx,gx1,cy,sc,t=>evalR(comps,t),this.t,ppp,INK,2.5);
+    text(ctx,`${comps.length} rueda${comps.length>1?'s':''} · armónicos hasta el ${this.N.v}`,gx,18,MUTED,'left',12,600)}
+});
+
+/* ================= 10 RECETA / ESPECTRO / TIMBRE ================= */
+scene('c10',{
+  init(){this.s=setupCanvas($('#cv10'));this.voice=new Voice();this.shape='sine';
+    this.bars=Bars($('#bars10'),{n:12,max:1,mode:'toggle',onChange:()=>this.sound()});
+    $$('#ch10 .chip').forEach(b=>b.onclick=()=>{this.set(b.dataset.s);$$('#ch10 .chip').forEach(c=>c.classList.toggle('on',c===b))});
+    $('#b10play').onclick=()=>{if(this.voice.on){this.voice.stop();$('#b10play').textContent='▶ Escuchar'}else{this.voice.start(196,0.22);this.sound();$('#b10play').textContent='■ Detener'}};
+    this.set('sine')},
+  set(s){this.shape=s;const c=shapeRecipe(s,12);this.bars.vals.fill(0);this.bars.muted.fill(false);c.forEach(q=>this.bars.vals[q.k-1]=q.a);this.full=c;this.bars.draw();this.sound()},
+  cur(){return this.full.filter(q=>!this.bars.muted[q.k-1])},
+  sound(){if(this.voice.on)this.voice.setRecipe(this.cur())},
+  onHide(){if(this.voice.on){this.voice.stop();$('#b10play').textContent='▶ Escuchar'}},
+  frame(){const {ctx,w,h}=this.s;ctx.clearRect(0,0,w,h);const x0=12,x1=w-12,cy=h/2,T=x=>2*(x-x0)/(x1-x0);
+    const pk={sine:1,square:1,triangle:1.25,saw:1.9,organ:2.6}[this.shape];const sc=(h/2-16)/pk;
+    seg(ctx,x0,cy,x1,cy,GRID,1);const cur=this.cur();
+    if(cur.length!==this.full.length)curve(ctx,x0,x1,x=>cy-sc*evalR(this.full,T(x)),'rgba(29,27,22,0.15)',6);
+    curve(ctx,x0,x1,x=>cy-sc*evalR(cur,T(x)),'#e4572e',2.8);
+    if(this.voice.on)text(ctx,'♪ sonando a 196 Hz (nota Sol)',x0,16,MUTED,'left',12,600)}
+});
+
+/* ================= DETECTOR (11 y 12) ================= */
+function areas(wave,k,p){let g=0,r=0;const N=500;for(let i=0;i<N;i++){const t=(i+0.5)/N;if(t>p)break;const v=wave(t)*Math.sin(TAU*k*t);if(v>0)g+=v;else r-=v}return {g:g/N,r:r/N}}
+function drawDetector(ctx,w,h,wave,peak,k,p,overlay){
+  const x0=14,x1=w-14,rh=h/3,T=x=>(x-x0)/(x1-x0);const half=rh/2-14;
+  const s1=half/peak,s2=half,s3=half/peak;
+  const ys=[rh*0.5+4,rh*1.5,rh*2.5-4];
+  ys.forEach(y=>seg(ctx,x0,y,x1,y,GRID,1));
+  text(ctx,'la onda',x0,14,INK,'left',12,700);
+  curve(ctx,x0,x1,x=>ys[0]-s1*wave(T(x)),INK,2.5);
+  if(overlay)curve(ctx,x0,x1,x=>ys[0]-s1*overlay(T(x)),'#e4572e',2.5,[7,5]);
+  if(!k){text(ctx,'↓ elige un armónico de prueba',w/2,rh*1.9,MUTED,'center',14,600);return}
+  text(ctx,`prueba: armónico ${k}`,x0,rh+12,hc(k),'left',12,700);
+  curve(ctx,x0,x1,x=>ys[1]-s2*Math.sin(TAU*k*T(x)),hc(k),2.2);
+  text(ctx,'coincidencia',x0,rh*2+10,INK,'left',12,700);
+  const xp=x0+(x1-x0)*p;
+  for(let x=x0;x<=xp;x+=2){const t=T(x),v=wave(t)*Math.sin(TAU*k*t);seg(ctx,x,ys[2],x,ys[2]-s3*v,v>0?'rgba(47,158,68,0.55)':'rgba(214,51,108,0.55)',2)}
+  if(p<1){seg(ctx,xp,10,xp,h-6,rgba('#1d1b16',.4),1.2,[4,4]);
+    const t=T(xp);dot(ctx,xp,ys[0]-s1*wave(t),4,INK);dot(ctx,xp,ys[1]-s2*Math.sin(TAU*k*t),4,hc(k))}
+}
+function setTug(gEl,rEl,a){const tot=a.g+a.r;const gp=tot>1e-6?a.g/tot*100:50;gEl.style.width=gp+'%';rEl.style.width=(100-gp)+'%'}
+function chipRow(el,n,cb){for(let k=1;k<=n;k++){const b=document.createElement('button');b.className='chip';b.textContent=k;b.style.borderColor=hc(k);b.onclick=()=>cb(k,b);el.appendChild(b)}}
+
+scene('c11',{
+  init(){this.s=setupCanvas($('#cv11'));this.k=0;this.p=0;this.wave=t=>Math.sin(TAU*3*t);
+    chipRow($('#ch11'),6,(k,b)=>{this.k=k;this.p=0;$$('#ch11 .chip').forEach(c=>c.classList.toggle('on',c===b));$('#v11').textContent=''})},
+  frame(dt){const {ctx,w,h}=this.s;ctx.clearRect(0,0,w,h);
+    if(this.k&&this.p<1){this.p=Math.min(1,this.p+dt/1.8);if(this.p>=1)this.verdict()}
+    drawDetector(ctx,w,h,this.wave,1,this.k,this.p);
+    if(this.k)setTug($('#g11'),$('#r11'),areas(this.wave,this.k,this.p))},
+  verdict(){const a=areas(this.wave,this.k,1),d=a.g-a.r;const v=$('#v11');
+    v.innerHTML=Math.abs(d)<0.01?`<span style="color:#7d7667">Empate. El armónico ${this.k} no está.</span>`:`<span style="color:#2f9e44">¡Gana el verde! El ingrediente es el armónico ${this.k}.</span>`}
+});
+
+scene('c12',{
+  init(){this.s=setupCanvas($('#cv12'));this.k=0;this.p=1;
+    this.bars=Bars($('#bars12'),{n:6,max:1.1});
+    chipRow($('#ch12'),6,(k,b)=>{this.k=k;this.p=0;this.overlay=null;$$('#ch12 .chip').forEach(c=>c.classList.toggle('on',c===b))});
+    $('#b12new').onclick=()=>this.newWave();
+    $('#b12rec').onclick=()=>{const c=this.bars.vals.map((a,i)=>({k:i+1,a:this.bars.unknown[i]?0:a,p:0}));this.overlay=t=>evalR(c,t);
+      const known=this.bars.unknown.filter(u=>!u).length;const s=$('#s12');
+      let err=0;for(let i=0;i<200;i++){const t=i/200;err=Math.max(err,Math.abs(this.overlay(t)-this.wave(t)))}
+      if(err<0.03){s.textContent='✓ ¡Reconstrucción perfecta! Receta descubierta';s.className='status ok'}else{s.textContent=`Aún no coincide: probaste ${known} de 6`;s.className='status bad'}};
+    this.newWave()},
+  newWave(){const ks=[1,2,3,4,5,6].sort(()=>Math.random()-0.5).slice(0,2+Math.floor(Math.random()*2));const amps=[0.4,0.6,0.8,1];
+    this.recipe=ks.map(k=>({k,a:amps[Math.floor(Math.random()*4)],p:0}));this.wave=t=>evalR(this.recipe,t);
+    let pk=0;for(let i=0;i<300;i++)pk=Math.max(pk,Math.abs(this.wave(i/300)));this.peak=pk*1.05;
+    this.bars.vals.fill(0);this.bars.unknown=new Array(6).fill(true);this.bars.draw();this.k=0;this.p=1;this.overlay=null;
+    $$('#ch12 .chip').forEach(c=>c.classList.remove('on'));$('#s12').textContent='Receta: 0 de 6 probados';$('#s12').className='status';setTug($('#g12'),$('#r12'),{g:1,r:1})},
+  frame(dt){const {ctx,w,h}=this.s;ctx.clearRect(0,0,w,h);
+    if(this.k&&this.p<1){this.p=Math.min(1,this.p+dt/1.4);if(this.p>=1){const a=areas(this.wave,this.k,1);this.bars.vals[this.k-1]=Math.round(Math.max(0,2*(a.g-a.r))*100)/100;this.bars.unknown[this.k-1]=false;this.bars.draw();
+      const n=this.bars.unknown.filter(u=>!u).length;$('#s12').textContent=`Receta: ${n} de 6 probados`;$('#s12').className='status'}}
+    drawDetector(ctx,w,h,this.wave,this.peak,this.k,this.p,this.overlay);
+    if(this.k)setTug($('#g12'),$('#r12'),areas(this.wave,this.k,this.p))}
+});
+
+/* ================= 13 TU ONDA ================= */
+const PRESETS13={
+  beat:u=>0.95*Math.exp(-(((u-0.3)/0.03)**2))-0.45*Math.exp(-(((u-0.37)/0.03)**2))+0.3*Math.exp(-(((u-0.65)/0.07)**2))-0.1,
+  step:u=>u<0.2?-0.6:u<0.5?0.2:u<0.7?0.8:-0.6,
+  hill:u=>0.8*Math.exp(-(((u-0.5)/0.18)**2))*2-0.6,
+  zig:u=>{const v=(u*3)%1;return (v<0.5?v*2:2-v*2)*1.4-0.7}
+};
+scene('c13',{
+  init(){const cv=$('#cv13');this.s=setupCanvas(cv);this.M=256;this.v=new Float32Array(this.M);this.voice=new Voice();
+    this.N=knob('k13n',v=>v);this.N.on(()=>{this.sound();this.mute()});
+    this.bars=Bars($('#bars13'),{n:16,max:1,showVals:false});
+    this.preset('beat');
+    let last=-1;
+    const paint=p=>{const {w,h}=this.s;const i=clamp(Math.floor((p.x-12)/(w-24)*this.M),0,this.M-1);const val=clamp((h/2-p.y)/(h/2-20),-1,1);
+      if(last>=0){const a=Math.min(i,last),b=Math.max(i,last),va=this.v[last];for(let j=a;j<=b;j++){const f=b===a?1:(j-last)/(i-last);this.v[j]=va+(val-va)*f}}this.v[i]=val;last=i;this.analyze()};
+    onDrag(cv,{down:p=>{last=-1;paint(p);$$('#ch13 .chip').forEach(c=>c.classList.remove('on'))},move:paint,up:()=>{last=-1;this.sound()}});
+    $$('#ch13 .chip').forEach(b=>b.onclick=()=>{this.preset(b.dataset.s);$$('#ch13 .chip').forEach(c=>c.classList.toggle('on',c===b))});
+    $('#b13play').onclick=()=>{if(this.voice.on){this.voice.stop();$('#b13play').textContent='▶ Escuchar'}else{this.voice.start(165,0.22);this.sound();$('#b13play').textContent='■ Detener'}}},
+  onHide(){if(this.voice.on){this.voice.stop();$('#b13play').textContent='▶ Escuchar'}},
+  preset(s){for(let i=0;i<this.M;i++)this.v[i]=clamp(PRESETS13[s](i/this.M),-1,1);this.analyze();this.sound()},
+  analyze(){const M=this.M;let dc=0;for(let i=0;i<M;i++)dc+=this.v[i];this.dc=dc/M;this.comps=[];
+    for(let k=1;k<=40;k++){let a=0,b=0;for(let i=0;i<M;i++){const th=TAU*k*i/M;a+=this.v[i]*Math.cos(th);b+=this.v[i]*Math.sin(th)}a*=2/M;b*=2/M;this.comps.push({k,a:Math.hypot(a,b),p:Math.atan2(a,b)})}
+    const mx=Math.max(1e-6,...this.comps.slice(0,16).map(c=>c.a));this.bars.max=mx*1.05;this.comps.slice(0,16).forEach((c,i)=>this.bars.vals[i]=c.a);this.mute()},
+  mute(){if(!this.N)return;for(let i=0;i<16;i++)this.bars.muted[i]=i>=this.N.v;this.bars.draw()},
+  sound(){if(this.voice.on)this.voice.setRecipe(this.comps.slice(0,this.N.v))},
+  frame(){const {ctx,w,h}=this.s;ctx.clearRect(0,0,w,h);const x0=12,x1=w-12,cy=h/2,sc=h/2-20,M=this.M;
+    seg(ctx,x0,cy,x1,cy,GRID,1);
+    const val=x=>{const f=clamp((x-x0)/(x1-x0),0,0.99999)*M;const i=Math.floor(f);return this.v[i]};
+    curve(ctx,x0,x1,x=>cy-sc*val(x),'rgba(29,27,22,0.2)',7);
+    const N=this.N.v,c=this.comps.slice(0,N);
+    curve(ctx,x0,x1,x=>cy-sc*evalR(c,(x-x0)/(x1-x0),this.dc),'#e4572e',2.6);
+    text(ctx,'gris: tu dibujo · rojo: suma de '+N+' armónico'+(N>1?'s':''),x0,16,MUTED,'left',12,600);
+  }
+});
+
+/* ================= 14 EPICICLOS 2D ================= */
+scene('c14',{
+  init(){const cv=$('#cv14');this.s=setupCanvas(cv,()=>{});this.t=0;this.N=knob('k14n',v=>v);this.N.on(()=>this.build());this.drawing=null;
+    onDrag(cv,{down:p=>{this.drawing=[this.norm(p)];$$('#ch14 .chip').forEach(c=>c.classList.remove('on'))},
+      move:p=>{if(this.drawing){const q=this.norm(p),l=this.drawing[this.drawing.length-1];if(Math.hypot(q.x-l.x,q.y-l.y)>0.004)this.drawing.push(q)}},
+      up:()=>{if(this.drawing&&this.drawing.length>8)this.compute(this.drawing);this.drawing=null}});
+    $$('#ch14 .chip').forEach(b=>b.onclick=()=>{this.preset(b.dataset.s);$$('#ch14 .chip').forEach(c=>c.classList.toggle('on',c===b))});
+    this.preset('heart');$$('#ch14 .chip')[0].classList.add('on')},
+  S(){return Math.min(this.s.w,this.s.h)*0.92},
+  norm(p){const S=this.S();return {x:(p.x-this.s.w/2)/S,y:(p.y-this.s.h/2)/S}},
+  preset(s){const pts=[];
+    if(s==='heart'){for(let i=0;i<300;i++){const a=TAU*i/300;pts.push({x:16*Math.sin(a)**3/38,y:-(13*Math.cos(a)-5*Math.cos(2*a)-2*Math.cos(3*a)-Math.cos(4*a))/38-0.03})}}
+    if(s==='star'){for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,r=i%2?0.18:0.44;pts.push({x:r*Math.cos(a),y:r*Math.sin(a)+0.03})}}
+    if(s==='note'){ // corchea
+      const P=[];const head=(cx,cy)=>{for(let i=0;i<=40;i++){const a=Math.PI*0.25+TAU*i/40;P.push({x:cx+0.11*Math.cos(a)*Math.cos(-0.4)-0.075*Math.sin(a)*Math.sin(-0.4),y:cy+0.11*Math.cos(a)*Math.sin(-0.4)+0.075*Math.sin(a)*Math.cos(-0.4)})}};
+      head(-0.12,0.28);P.push({x:-0.03,y:0.24});P.push({x:-0.03,y:-0.38});P.push({x:0.08,y:-0.3});P.push({x:0.2,y:-0.18});P.push({x:0.17,y:-0.05});P.push({x:0.14,y:-0.15});P.push({x:0.03,y:-0.24});P.push({x:0.0,y:-0.26});P.push({x:0.0,y:0.24});
+      pts.push(...P)}
+    this.compute(pts)},
+  compute(pts){const N=256;const P=pts.concat([pts[0]]);const L=[0];for(let i=1;i<P.length;i++)L.push(L[i-1]+Math.hypot(P[i].x-P[i-1].x,P[i].y-P[i-1].y));
+    const tot=L[L.length-1]||1;const z=[];let j=0;for(let n=0;n<N;n++){const d=n/N*tot;while(j<L.length-2&&L[j+1]<d)j++;const f=(d-L[j])/((L[j+1]-L[j])||1);z.push({x:P[j].x+(P[j+1].x-P[j].x)*f,y:P[j].y+(P[j+1].y-P[j].y)*f})}
+    this.orig=z;const X=[];
+    for(let k=-N/2;k<N/2;k++){let re=0,im=0;for(let n=0;n<N;n++){const a=-TAU*k*n/N,c=Math.cos(a),s=Math.sin(a);re+=z[n].x*c-z[n].y*s;im+=z[n].x*s+z[n].y*c}re/=N;im/=N;X.push({k,re,im,amp:Math.hypot(re,im),ph:Math.atan2(im,re)})}
+    this.center=X.find(q=>q.k===0);this.X=X.filter(q=>q.k!==0).sort((a,b)=>b.amp-a.amp);this.build()},
+  posAt(t,n){let x=this.center.re,y=this.center.im;for(let i=0;i<n;i++){const q=this.X[i],a=TAU*q.k*t+q.ph;x+=q.amp*Math.cos(a);y+=q.amp*Math.sin(a)}return {x,y}},
+  build(){if(!this.X)return;const n=this.N.v;this.path=[];for(let i=0;i<=400;i++)this.path.push(this.posAt(i/400,n))},
+  frame(dt){const {ctx,w,h}=this.s;ctx.clearRect(0,0,w,h);const S=this.S(),cx=w/2,cy=h/2,M=p=>[cx+p.x*S,cy+p.y*S];
+    if(this.drawing){ctx.beginPath();this.drawing.forEach((p,i)=>{const [x,y]=M(p);i?ctx.lineTo(x,y):ctx.moveTo(x,y)});ctx.strokeStyle=INK;ctx.lineWidth=2.5;ctx.stroke();text(ctx,'suelta para que las ruedas lo dibujen',14,20,MUTED,'left',12,600);return}
+    if(!this.path)return;this.t=(this.t+dt/14)%1;
+    ctx.beginPath();this.orig.forEach((p,i)=>{const [x,y]=M(p);i?ctx.lineTo(x,y):ctx.moveTo(x,y)});ctx.closePath();ctx.strokeStyle='rgba(29,27,22,0.12)';ctx.lineWidth=7;ctx.stroke();
+    ctx.beginPath();this.path.forEach((p,i)=>{const [x,y]=M(p);i?ctx.lineTo(x,y):ctx.moveTo(x,y)});ctx.strokeStyle='rgba(29,27,22,0.3)';ctx.lineWidth=1.2;ctx.stroke();
+    // estela
+    const i1=Math.floor(this.t*400),len=150;ctx.lineWidth=3;
+    for(let s=0;s<len;s++){const a=(i1-s+400)%400,b=(a+1)%401;const [xa,ya]=M(this.path[a]),[xb,yb]=M(this.path[Math.min(b,400)]);ctx.beginPath();ctx.moveTo(xa,ya);ctx.lineTo(xb,yb);ctx.strokeStyle=rgba('#e4572e',1-s/len);ctx.stroke()}
+    // ruedas
+    const n=this.N.v;let x=this.center.re,y=this.center.im;
+    for(let i=0;i<n;i++){const q=this.X[i],a=TAU*q.k*this.t+q.ph;const nx=x+q.amp*Math.cos(a),ny=y+q.amp*Math.sin(a);const r=q.amp*S;
+      if(r>0.8){const [px,py]=M({x,y}),[qx,qy]=M({x:nx,y:ny});ring(ctx,px,py,r,'rgba(46,134,171,0.25)',1);seg(ctx,px,py,qx,qy,'rgba(29,27,22,0.55)',1.1)}x=nx;y=ny}
+    const [tx,ty]=M({x,y});dot(ctx,tx,ty,4.5,'#e4572e');
+    text(ctx,`${n} ruedas`,14,20,MUTED,'left',12,600)}
+});
+
+/* ================= 15 QUIZ ================= */
+scene('c15',{
+  init(){this.bars=Bars($('#bars15'),{n:10,max:1.05,showVals:false});this.round=0;this.score=0;
+    this.cands=[{n:'square',c:shapeRecipe('square',10)},{n:'saw',c:shapeRecipe('saw',10)},{n:'triangle',c:shapeRecipe('triangle',10)},{n:'sine',c:shapeRecipe('sine',1)},
+      {n:'12',c:[{k:1,a:1,p:0},{k:2,a:0.7,p:0}]},{n:'15',c:[{k:1,a:0.8,p:0},{k:5,a:0.5,p:0}]},{n:'organ',c:shapeRecipe('organ',10)},{n:'3',c:[{k:3,a:1,p:0}]}];
+    this.order=this.cands.map((_,i)=>i).sort(()=>Math.random()-0.5).slice(0,5);
+    this.btns=$$('#quiz button');this.cvs=this.btns.map(b=>setupCanvas(b.querySelector('canvas'),()=>this.drawThumbs()));
+    this.btns.forEach((b,i)=>b.onclick=()=>this.pick(i));
+    $('#b15next').onclick=()=>{this.round++;this.setup()};this.setup()},
+  setup(){const s=$('#s15');$('#b15next').style.display='none';
+    if(this.round>=5){s.textContent=`Resultado: ${this.score} de 5 ${this.score>=4?'· ¡Ojo de Fourier! 👁️':''}`;s.className='status ok';$('#b15next').style.display='inline-block';$('#b15next').textContent='Jugar otra vez';
+      $('#b15next').onclick=()=>{this.round=0;this.score=0;this.order=this.cands.map((_,i)=>i).sort(()=>Math.random()-0.5).slice(0,5);$('#b15next').textContent='Siguiente →';$('#b15next').onclick=()=>{this.round++;this.setup()};this.setup()};return}
+    s.textContent=`Ronda ${this.round+1} de 5`;s.className='status';this.answered=false;
+    const ci=this.order[this.round];const others=this.cands.map((_,i)=>i).filter(i=>i!==ci).sort(()=>Math.random()-0.5).slice(0,2);
+    this.opts=[ci,...others].sort(()=>Math.random()-0.5);this.correct=this.opts.indexOf(ci);
+    this.bars.vals.fill(0);this.cands[ci].c.forEach(q=>{if(q.k<=10)this.bars.vals[q.k-1]=q.a});this.bars.draw();
+    this.btns.forEach(b=>b.className='');this.drawThumbs()},
+  drawThumbs(){if(!this.opts)return;this.cvs.forEach((s,i)=>{const {ctx,w,h}=s;ctx.clearRect(0,0,w,h);const c=this.cands[this.opts[i]].c;let pk=0;for(let j=0;j<200;j++)pk=Math.max(pk,Math.abs(evalR(c,j/200)));
+    seg(ctx,4,h/2,w-4,h/2,GRID,1);curve(ctx,4,w-4,x=>h/2-(h/2-8)/pk*evalR(c,2*(x-4)/(w-8)),INK,2)})},
+  pick(i){if(this.answered)return;this.answered=true;const ok=i===this.correct;if(ok)this.score++;
+    this.btns[this.correct].className='right';if(!ok)this.btns[i].className='wrong';
+    const s=$('#s15');s.textContent=ok?'¡Correcto!':'Casi: la correcta está en verde';s.className='status '+(ok?'ok':'bad');$('#b15next').style.display='inline-block'}
+});
+
+/* ================= 16 SÍNTESIS ================= */
+(function(){const lis=$$('#ideas li');let n=0;const next=()=>{if(n<lis.length){lis[n].classList.add('show');n++}if(n>=lis.length){$('#final').classList.add('show');$('#b16next').disabled=true}};
+  $('#b16next').onclick=next;$('#b16all').onclick=()=>{while(n<lis.length)next()};next()})();
+
+/* ================= arranque ================= */
+scenes.forEach(s=>s.init&&s.init());
+const io=new IntersectionObserver(es=>es.forEach(e=>{const s=scenes.find(x=>x.el===e.target);if(!s)return;const was=s.visible;s.visible=e.isIntersecting;if(was&&!s.visible&&s.onHide)s.onHide()}),{rootMargin:'80px'});
+scenes.forEach(s=>io.observe(s.el));
+const io2=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)e.target.classList.add('in')}),{threshold:0.15});
+$$('section').forEach(s=>io2.observe(s));
+let last=performance.now();
+function loop(now){const dt=Math.min(0.05,(now-last)/1000);last=now;TIME+=dt;for(const s of scenes)if(s.visible&&s.frame){try{s.frame(dt)}catch(err){console.error(err)}}requestAnimationFrame(loop)}
+requestAnimationFrame(loop);
+
+/* navegación */
+const secs=$$('section');const nav=$('#nav');
+secs.forEach(s=>{const a=document.createElement('a');a.href='#'+s.id;a.innerHTML=`<span>${s.dataset.title}</span>`;nav.appendChild(a)});
+const dots=$$('#nav a');
+function onScroll(){const y=window.scrollY,H=document.documentElement.scrollHeight-innerHeight;$('#progress').style.width=(H>0?y/H*100:0)+'%';
+  let cur=0;secs.forEach((s,i)=>{if(s.offsetTop-innerHeight*0.4<=y)cur=i});dots.forEach((d,i)=>d.classList.toggle('on',i===cur))}
+addEventListener('scroll',onScroll,{passive:true});onScroll();
+</script>
+</body>
+</html>
