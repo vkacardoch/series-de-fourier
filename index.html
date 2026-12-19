@@ -89,13 +89,6 @@ section.ch{min-height:100vh;padding:72px 6vw 72px;display:grid;grid-template-col
 .reveal.show{display:block;animation:pop .4s}
 @keyframes pop{from{transform:scale(.96);opacity:0}to{transform:none;opacity:1}}
 
-/* tira y afloja */
-.tug{position:relative;height:22px;border-radius:99px;overflow:hidden;display:flex;flex:1;min-width:220px;background:#efe9dc}
-.tug .g{background:#2f9e44;transition:width .1s}
-.tug .r{background:#d6336c;transition:width .1s}
-.tug .mid{position:absolute;left:50%;top:-2px;bottom:-2px;width:3px;background:var(--ink);transform:translateX(-50%)}
-.verdict{font-weight:700;min-height:1.5em}
-
 /* quiz */
 .quiz{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:12px}
 .quiz button{background:#fff;border:2px solid var(--line);border-radius:14px;padding:6px;cursor:pointer;transition:.15s}
@@ -276,32 +269,13 @@ footer{padding:30px;text-align:center;color:var(--muted);font-size:13px}
   </div>
 </section>
 
-<!-- 07 ARMÓNICOS -->
-<section class="ch" id="c7" data-title="Los armónicos">
-  <div class="txt">
-    <div class="num">07</div>
-    <h2 class="fade">Los armónicos</h2>
-    <p class="fade key"><b>Armónico</b>: onda de 2, 3, 4… vueltas por cada vuelta de la base.</p>
-    <p class="fade">Solo los armónicos conservan el periodo de la base.</p>
-  </div>
-  <div class="stage">
-    <canvas id="cv7" class="h300"></canvas>
-    <div class="controls">
-      <label class="knob"><span>Vueltas de la 2ª</span><input id="k7f" type="range" min="0.5" max="4" step="0.05" value="1.7"><output></output></label>
-    </div>
-    <div class="controls">
-      <div class="chips" id="ch7"><button class="chip" data-f="2">2×</button><button class="chip" data-f="3">3×</button><button class="chip" data-f="4">4×</button><button class="chip" data-f="1.5">1,5×</button><button class="chip" data-f="2.3">2,3×</button></div>
-      <span class="status" id="s7"></span>
-    </div>
-  </div>
-</section>
-
 <!-- 08 RETO CUADRADA -->
 <section class="ch" id="c8" data-title="El reto: hacer esquinas">
   <div class="txt">
-    <div class="num">08</div>
+    <div class="num">07</div>
     <h2 class="fade">El reto: hacer esquinas</h2>
     <p class="fade"><b>Onda cuadrada</b>: saltos bruscos y tramos planos.</p>
+    <p class="fade"><b>Armónico</b>: onda de 2, 3, 4… vueltas por cada vuelta de la base.</p>
     <p class="fade hint">Arrastrar las barras (una por armónico). Meta: 92 % de parecido.</p>
   </div>
   <div class="stage">
@@ -325,7 +299,7 @@ footer{padding:30px;text-align:center;color:var(--muted);font-size:13px}
 <!-- 09 MÁS INGREDIENTES -->
 <section class="ch" id="c9" data-title="Más ingredientes">
   <div class="txt">
-    <div class="num">09</div>
+    <div class="num">08</div>
     <h2 class="fade">Más ingredientes</h2>
     <p class="fade key"><b>Serie de Fourier</b>: suma de armónicos, sin fin.</p>
     <p class="fade">Esquina perfecta = infinitos armónicos.</p>
@@ -345,7 +319,7 @@ footer{padding:30px;text-align:center;color:var(--muted);font-size:13px}
 <!-- 10 RECETA -->
 <section class="ch" id="c10" data-title="La receta">
   <div class="txt">
-    <div class="num">10</div>
+    <div class="num">09</div>
     <h2 class="fade">La receta</h2>
     <p class="fade key"><b>Espectro</b>: cantidad de cada armónico.</p>
     <p class="fade"><b>Timbre</b>: misma nota, distinto espectro.</p>
@@ -363,57 +337,10 @@ footer{padding:30px;text-align:center;color:var(--muted);font-size:13px}
   </div>
 </section>
 
-<!-- 11 DETECTOR -->
-<section class="ch" id="c11" data-title="El detector">
-  <div class="txt">
-    <div class="num">11</div>
-    <h2 class="fade">El detector</h2>
-    <p class="fade">Onda frente a prueba, instante a instante:<br>misma dirección → <b style="color:#2f9e44">verde</b> · opuestas → <b style="color:#d6336c">rojo</b>.</p>
-    <p class="fade key">Verde &gt; rojo → el armónico está.<br>Empate → no está.</p>
-    <p class="fade hint">Onda con un único armónico.</p>
-  </div>
-  <div class="stage">
-    <canvas id="cv11" class="h380"></canvas>
-    <div class="controls">
-      <span class="hint" style="font-weight:700">Probar armónico:</span>
-      <div class="chips" id="ch11"></div>
-    </div>
-    <div class="controls">
-      <div class="tug"><div class="g" id="g11"></div><div class="r" id="r11"></div><i class="mid"></i></div>
-    </div>
-    <div class="verdict" id="v11"></div>
-  </div>
-</section>
-
-<!-- 12 MISTERIO -->
-<section class="ch" id="c12" data-title="Desenmascarar una onda">
-  <div class="txt">
-    <div class="num">12</div>
-    <h2 class="fade">Desenmascarar una onda</h2>
-    <p class="fade key">Cantidad de cada armónico = verde − rojo.</p>
-    <p class="fade">Un detector por armónico = análisis de Fourier.</p>
-    <p class="fade small">Con fase desplazada se usan dos pruebas por armónico (seno y coseno).</p>
-  </div>
-  <div class="stage">
-    <canvas id="cv12" class="h380"></canvas>
-    <div class="controls">
-      <span class="hint" style="font-weight:700">Probar:</span>
-      <div class="chips" id="ch12"></div>
-      <div class="tug" style="max-width:260px"><div class="g" id="g12"></div><div class="r" id="r12"></div><i class="mid"></i></div>
-    </div>
-    <canvas id="bars12" class="h180" style="margin-top:6px"></canvas>
-    <div class="controls">
-      <button class="btn solid" id="b12rec">Reconstruir</button>
-      <button class="btn" id="b12new">Otra onda misteriosa</button>
-      <span class="status" id="s12">Receta: 0 de 6 probados</span>
-    </div>
-  </div>
-</section>
-
 <!-- 13 TU ONDA -->
 <section class="ch" id="c13" data-title="Onda libre">
   <div class="txt">
-    <div class="num">13</div>
+    <div class="num">10</div>
     <h2 class="fade">Onda libre</h2>
     <p class="fade">Dibujo = un periodo.</p>
     <p class="fade">Espectro calculado al instante.</p>
@@ -435,7 +362,7 @@ footer{padding:30px;text-align:center;color:var(--muted);font-size:13px}
 <!-- 14 EPICICLOS 2D -->
 <section class="ch" id="c14" data-title="Dibujar con círculos">
   <div class="txt">
-    <div class="num">14</div>
+    <div class="num">11</div>
     <h2 class="fade">Dibujar con círculos</h2>
     <p class="fade key">En el plano: toda figura cerrada = suma de círculos.</p>
     <p class="fade">Ruedas ordenadas de mayor a menor.</p>
@@ -456,7 +383,7 @@ footer{padding:30px;text-align:center;color:var(--muted);font-size:13px}
 <!-- 15 QUIZ -->
 <section class="ch" id="c15" data-title="Del espectro a la onda">
   <div class="txt">
-    <div class="num">15</div>
+    <div class="num">12</div>
     <h2 class="fade">Del espectro a la onda</h2>
     <p class="fade hint">Espectro arriba → elegir su onda.</p>
   </div>
@@ -473,17 +400,16 @@ footer{padding:30px;text-align:center;color:var(--muted);font-size:13px}
 <!-- 16 SÍNTESIS -->
 <section class="ch" id="c16" data-title="En limpio">
   <div class="wrap">
-    <div class="num" style="font:800 15px Inter;color:var(--accent);letter-spacing:.12em">16</div>
+    <div class="num" style="font:800 15px Inter;color:var(--accent);letter-spacing:.12em">13</div>
     <h2>La serie de Fourier, en limpio</h2>
     <ol class="ideas" id="ideas">
       <li>La onda más simple es la sinusoide: la altura de un punto que gira. <a href="#c2">cap. 2</a></li>
       <li>Toda sinusoide tiene tamaño, velocidad y punto de partida. <a href="#c3">cap. 3</a></li>
-      <li>Sumar ondas es sumar alturas… o encadenar ruedas. <a href="#c5">cap. 5–6</a></li>
-      <li>Una onda periódica solo usa armónicos: 1, 2, 3… veces su frecuencia. <a href="#c7">cap. 7</a></li>
-      <li>Toda onda periódica es una suma de armónicos: su serie de Fourier. <a href="#c8">cap. 8–9</a></li>
-      <li>Lo suave necesita pocos ingredientes. Los saltos, infinitos. <a href="#c9">cap. 9</a></li>
-      <li>Cuánto lleva de cada armónico es su receta: el espectro. <a href="#c10">cap. 10</a></li>
-      <li>La receta se descubre comparando la onda con cada armónico. <a href="#c11">cap. 11–12</a></li>
+      <li>Sumar ondas es sumar alturas, o encadenar ruedas. <a href="#c5">cap. 5–6</a></li>
+      <li>Una onda periódica solo usa armónicos: 1, 2, 3… veces su frecuencia. <a href="#c8">cap. 7</a></li>
+      <li>Toda onda periódica es una suma de armónicos: su serie de Fourier. <a href="#c8">cap. 7–8</a></li>
+      <li>Lo suave necesita pocos armónicos. Los saltos, infinitos. <a href="#c9">cap. 8</a></li>
+      <li>La cantidad de cada armónico es su receta: el espectro. <a href="#c10">cap. 9</a></li>
     </ol>
     <div style="margin-top:20px;display:flex;gap:10px"><button class="btn solid" id="b16next">Siguiente</button><button class="btn" id="b16all">Ver todas</button></div>
     <div class="final" id="final">
@@ -792,29 +718,6 @@ scene('c6',{
     flowWave(ctx,{x,y},gx,gx1,cy,sc,t=>evalR(comps,t),this.t,ppp,INK,3)}
 });
 
-/* ================= 07 ARMÓNICOS ================= */
-scene('c7',{
-  init(){this.s=setupCanvas($('#cv7'));this.F=knob('k7f',v=>fmtNum(v)+'×');
-    this.F.on(()=>this.mark());$$('#ch7 .chip').forEach(b=>b.onclick=()=>{this.F.v=+b.dataset.f;this.mark()});this.mark()},
-  mark(){$$('#ch7 .chip').forEach(b=>b.classList.toggle('on',Math.abs(+b.dataset.f-this.F.v)<1e-6))},
-  frame(){const {ctx,w,h}=this.s;ctx.clearRect(0,0,w,h);const f=this.F.v;
-    const sum=t=>Math.sin(TAU*t)+0.6*Math.sin(TAU*f*t);
-    const x0=14,x1=w-14,cy=h/2+6,sc=(h/2-34)/1.6,T=x=>3*(x-x0)/(x1-x0);
-    seg(ctx,x0,cy,x1,cy,GRID,1);
-    for(let i=0;i<3;i++){const a=x0+(x1-x0)*i/3,b=x0+(x1-x0)*(i+1)/3;ctx.fillStyle=i%2?'rgba(0,0,0,0.025)':'rgba(0,0,0,0)';ctx.fillRect(a,14,b-a,h-28);text(ctx,'periodo '+(i+1),(a+b)/2,24,MUTED,'center',11,700);if(i)seg(ctx,a,30,a,h-10,'#d6cfbf',1,[3,4])}
-    curve(ctx,x0,x1,x=>cy-sc*Math.sin(TAU*T(x)),rgba('#e4572e',.35),1.5);
-    curve(ctx,x0,x1,x=>cy-sc*0.6*Math.sin(TAU*f*T(x)),rgba('#2e86ab',.35),1.5);
-    let mis=0;for(let i=0;i<=600;i++){const t=3*i/600;mis=Math.max(mis,Math.abs(sum(t)-sum(t%1)))}
-    const xa=x0+(x1-x0)/3;
-    curve(ctx,xa,x1,x=>cy-sc*sum(T(x)%1),mis<0.02?rgba('#2f9e44',.5):rgba('#d6336c',.55),6);
-    curve(ctx,x0,x1,x=>cy-sc*sum(T(x)),INK,2.5);
-    text(ctx,'— base   — 2ª onda   — suma   ▬ copia del periodo 1',x0,h-8,MUTED,'left',11,600);
-    const s=$('#s7');const isInt=Math.abs(f-Math.round(f))<1e-6;
-    if(mis<0.02){s.textContent=`✓ ${fmtNum(f)}× es un armónico: la suma se repite en cada periodo`;s.className='status ok'}
-    else{s.textContent=`✗ ${fmtNum(f)}× no es entero: la suma no repite el periodo`;s.className='status bad'}
-    void isInt}
-});
-
 /* ================= 08 RETO CUADRADA ================= */
 scene('c8',{
   init(){this.s=setupCanvas($('#cv8'));this.won=false;this.hint=0;
@@ -871,61 +774,6 @@ scene('c10',{
     if(cur.length!==this.full.length)curve(ctx,x0,x1,x=>cy-sc*evalR(this.full,T(x)),'rgba(29,27,22,0.15)',6);
     curve(ctx,x0,x1,x=>cy-sc*evalR(cur,T(x)),'#e4572e',2.8);
     if(this.voice.on)text(ctx,'♪ sonando a 196 Hz (nota Sol)',x0,16,MUTED,'left',12,600)}
-});
-
-/* ================= DETECTOR (11 y 12) ================= */
-function areas(wave,k,p){let g=0,r=0;const N=500;for(let i=0;i<N;i++){const t=(i+0.5)/N;if(t>p)break;const v=wave(t)*Math.sin(TAU*k*t);if(v>0)g+=v;else r-=v}return {g:g/N,r:r/N}}
-function drawDetector(ctx,w,h,wave,peak,k,p,overlay){
-  const x0=14,x1=w-14,rh=h/3,T=x=>(x-x0)/(x1-x0);const half=rh/2-14;
-  const s1=half/peak,s2=half,s3=half/peak;
-  const ys=[rh*0.5+4,rh*1.5,rh*2.5-4];
-  ys.forEach(y=>seg(ctx,x0,y,x1,y,GRID,1));
-  text(ctx,'la onda',x0,14,INK,'left',12,700);
-  curve(ctx,x0,x1,x=>ys[0]-s1*wave(T(x)),INK,2.5);
-  if(overlay)curve(ctx,x0,x1,x=>ys[0]-s1*overlay(T(x)),'#e4572e',2.5,[7,5]);
-  if(!k){text(ctx,'↓ armónico de prueba',w/2,rh*1.9,MUTED,'center',14,600);return}
-  text(ctx,`prueba: armónico ${k}`,x0,rh+12,hc(k),'left',12,700);
-  curve(ctx,x0,x1,x=>ys[1]-s2*Math.sin(TAU*k*T(x)),hc(k),2.2);
-  text(ctx,'coincidencia',x0,rh*2+10,INK,'left',12,700);
-  const xp=x0+(x1-x0)*p;
-  for(let x=x0;x<=xp;x+=2){const t=T(x),v=wave(t)*Math.sin(TAU*k*t);seg(ctx,x,ys[2],x,ys[2]-s3*v,v>0?'rgba(47,158,68,0.55)':'rgba(214,51,108,0.55)',2)}
-  if(p<1){seg(ctx,xp,10,xp,h-6,rgba('#1d1b16',.4),1.2,[4,4]);
-    const t=T(xp);dot(ctx,xp,ys[0]-s1*wave(t),4,INK);dot(ctx,xp,ys[1]-s2*Math.sin(TAU*k*t),4,hc(k))}
-}
-function setTug(gEl,rEl,a){const tot=a.g+a.r;const gp=tot>1e-6?a.g/tot*100:50;gEl.style.width=gp+'%';rEl.style.width=(100-gp)+'%'}
-function chipRow(el,n,cb){for(let k=1;k<=n;k++){const b=document.createElement('button');b.className='chip';b.textContent=k;b.style.borderColor=hc(k);b.onclick=()=>cb(k,b);el.appendChild(b)}}
-
-scene('c11',{
-  init(){this.s=setupCanvas($('#cv11'));this.k=0;this.p=0;this.wave=t=>Math.sin(TAU*3*t);
-    chipRow($('#ch11'),6,(k,b)=>{this.k=k;this.p=0;$$('#ch11 .chip').forEach(c=>c.classList.toggle('on',c===b));$('#v11').textContent=''})},
-  frame(dt){const {ctx,w,h}=this.s;ctx.clearRect(0,0,w,h);
-    if(this.k&&this.p<1){this.p=Math.min(1,this.p+dt/1.8);if(this.p>=1)this.verdict()}
-    drawDetector(ctx,w,h,this.wave,1,this.k,this.p);
-    if(this.k)setTug($('#g11'),$('#r11'),areas(this.wave,this.k,this.p))},
-  verdict(){const a=areas(this.wave,this.k,1),d=a.g-a.r;const v=$('#v11');
-    v.innerHTML=Math.abs(d)<0.01?`<span style="color:#7d7667">Empate → armónico ${this.k}: ausente</span>`:`<span style="color:#2f9e44">Verde &gt; rojo → armónico ${this.k}: presente</span>`}
-});
-
-scene('c12',{
-  init(){this.s=setupCanvas($('#cv12'));this.k=0;this.p=1;
-    this.bars=Bars($('#bars12'),{n:6,max:1.1});
-    chipRow($('#ch12'),6,(k,b)=>{this.k=k;this.p=0;this.overlay=null;$$('#ch12 .chip').forEach(c=>c.classList.toggle('on',c===b))});
-    $('#b12new').onclick=()=>this.newWave();
-    $('#b12rec').onclick=()=>{const c=this.bars.vals.map((a,i)=>({k:i+1,a:this.bars.unknown[i]?0:a,p:0}));this.overlay=t=>evalR(c,t);
-      const known=this.bars.unknown.filter(u=>!u).length;const s=$('#s12');
-      let err=0;for(let i=0;i<200;i++){const t=i/200;err=Math.max(err,Math.abs(this.overlay(t)-this.wave(t)))}
-      if(err<0.03){s.textContent='✓ Reconstrucción = onda original';s.className='status ok'}else{s.textContent=`✗ No coincide · ${known} de 6 probados`;s.className='status bad'}};
-    this.newWave()},
-  newWave(){const ks=[1,2,3,4,5,6].sort(()=>Math.random()-0.5).slice(0,2+Math.floor(Math.random()*2));const amps=[0.4,0.6,0.8,1];
-    this.recipe=ks.map(k=>({k,a:amps[Math.floor(Math.random()*4)],p:0}));this.wave=t=>evalR(this.recipe,t);
-    let pk=0;for(let i=0;i<300;i++)pk=Math.max(pk,Math.abs(this.wave(i/300)));this.peak=pk*1.05;
-    this.bars.vals.fill(0);this.bars.unknown=new Array(6).fill(true);this.bars.draw();this.k=0;this.p=1;this.overlay=null;
-    $$('#ch12 .chip').forEach(c=>c.classList.remove('on'));$('#s12').textContent='Receta: 0 de 6 probados';$('#s12').className='status';setTug($('#g12'),$('#r12'),{g:1,r:1})},
-  frame(dt){const {ctx,w,h}=this.s;ctx.clearRect(0,0,w,h);
-    if(this.k&&this.p<1){this.p=Math.min(1,this.p+dt/1.4);if(this.p>=1){const a=areas(this.wave,this.k,1);this.bars.vals[this.k-1]=Math.round(Math.max(0,2*(a.g-a.r))*100)/100;this.bars.unknown[this.k-1]=false;this.bars.draw();
-      const n=this.bars.unknown.filter(u=>!u).length;$('#s12').textContent=`Receta: ${n} de 6 probados`;$('#s12').className='status'}}
-    drawDetector(ctx,w,h,this.wave,this.peak,this.k,this.p,this.overlay);
-    if(this.k)setTug($('#g12'),$('#r12'),areas(this.wave,this.k,this.p))}
 });
 
 /* ================= 13 TU ONDA ================= */
